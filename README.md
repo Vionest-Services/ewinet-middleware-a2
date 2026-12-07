@@ -1,0 +1,17 @@
+# Middleware de a2 · E-Winet
+
+Servicio Node.js + TypeScript + Express, **solo lectura**: lee la base de datos de a2Softway, detecta
+cambios cada 10 minutos y envía solo lo que cambió, como JSON, a `https://apicobranza.ewinet.com`,
+autenticado con un JWT (Ed25519) que emite la propia API. Sin JWT, todo responde 401.
+
+| Documento | Contenido |
+|---|---|
+| [01-metodo-de-extraccion.md](documentacion/01-metodo-de-extraccion.md) | Cómo leer a2 sin tocarlo, evaluación de métodos y preparación de la VM |
+| [02-documentacion-middleware.md](documentacion/02-documentacion-middleware.md) | Qué soluciona, qué datos recibe, configuración, envío y qué espera de otros servicios |
+| [03-despliegue-nginx.md](documentacion/03-despliegue-nginx.md) | Instalación en Windows (servicio 24/7), nginx, certificado y puertos |
+
+```bash
+npm ci && npm run build
+npm run diagnostico   # prueba conexión de solo lectura, consultas y JWT; no envía datos
+npm test              # 48 pruebas, no requieren la base de a2
+```

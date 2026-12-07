@@ -1,0 +1,39 @@
+{
+  "name": "@ewinet/middleware-a2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Middleware de solo lectura: lee la base de datos de a2Softway, detecta cambios y los envía a la API de E-Winet",
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "diagnostico": "tsx src/diagnostico.ts"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "5.1.0",
+    "express-rate-limit": "7.5.0",
+    "helmet": "8.1.0",
+    "jose": "6.0.11",
+    "pino": "9.7.0",
+    "zod": "3.25.67"
+  },
+  "optionalDependencies": {
+    "mssql": "11.0.1",
+    "mysql2": "3.14.1",
+    "node-firebird": "1.1.9",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.3",
+    "@types/node": "24.0.3",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3",
+    "vitest": "3.2.4"
+  }
+}
