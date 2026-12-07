@@ -9,9 +9,10 @@ autenticado con un JWT (Ed25519) que emite la propia API. Sin JWT, todo responde
 | [01-metodo-de-extraccion.md](documentacion/01-metodo-de-extraccion.md) | Cómo leer a2 sin tocarlo, evaluación de métodos y preparación de la VM |
 | [02-documentacion-middleware.md](documentacion/02-documentacion-middleware.md) | Qué soluciona, qué datos recibe, configuración, envío y qué espera de otros servicios |
 | [03-despliegue-nginx.md](documentacion/03-despliegue-nginx.md) | Instalación en Windows (servicio 24/7), nginx, certificado y puertos |
+| [04-extraer-esquema.md](documentacion/04-extraer-esquema.md) | Cómo sacar el esquema de a2 (solo estructura, sin datos) con `scripts/extraer-esquema.ps1` |
 
 ```bash
 npm ci && npm run build
 npm run diagnostico   # prueba conexión de solo lectura, consultas y JWT; no envía datos
-npm test              # 48 pruebas, no requieren la base de a2
+npm test              # 50 pruebas, no requieren la base de a2
 ```
