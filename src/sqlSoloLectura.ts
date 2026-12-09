@@ -31,8 +31,13 @@ export function exigirSoloLectura(sql: string, origen = 'consulta'): void {
   }
 }
 
-/** Sustituye :desde por una fecha ya validada (AAAA-MM-DD): no hay nada que inyectar. */
+/**
+ * Sustituye los parámetros por una fecha ya validada (AAAA-MM-DD): no hay nada que inyectar.
+ *   :desde     → 'AAAA-MM-DD'            (columnas de tipo fecha)
+ *   :desde_ts  → 'AAAA-MM-DD 00:00:00'   (columnas de fecha y hora: DBISAM compara una marca de
+ *                                          tiempo con una constante de marca de tiempo y así usa el índice)
+ */
 export function aplicarParametros(sql: string, desde: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(desde)) throw new Error('parámetro :desde inválido');
-  return sql.replace(/:desde\b/g, `'${desde}'`);
+  return sql.replace(/:desde_ts\b/g, `'${desde} 00:00:00'`).replace(/:desde\b/g, `'${desde}'`);
 }

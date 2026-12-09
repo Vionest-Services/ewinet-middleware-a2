@@ -26,6 +26,13 @@ function esFechaReal(s: string) {
   return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d;
 }
 
+/**
+ * a2 (Delphi/DBISAM) guarda la fecha "vacía" como 1899-12-30 (el cero de TDateTime).
+ * Cualquier fecha anterior a 1900 se trata como ausente, no como fecha real.
+ */
+const FECHA_VACIA_HASTA = 1900;
+const esFechaVacia = (s: string) => /^\d{4}-/.test(s) && Number(s.slice(0, 4)) < FECHA_VACIA_HASTA;
+
 function aTexto(v: unknown): string | null {
   if (v === null || v === undefined || Buffer.isBuffer(v)) return null;
   if (v instanceof Date) return v.toISOString();
@@ -55,9 +62,11 @@ function convertir(nombre: string, valor: unknown, c: Campo): { ok: true; v: unk
         const dmy = /^(\d{2})[/-](\d{2})[/-](\d{4})/.exec(x);
         s = dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : x.slice(0, 10);
       }
+      if (esFechaVacia(s)) return c.req ? mal('es obligatorio (a2 la tiene vacía)') : { ok: true, v: null };
       return /^\d{4}-\d{2}-\d{2}$/.test(s) && esFechaReal(s) ? { ok: true, v: s } : mal(`fecha inválida "${String(valor)}"`);
     }
     case 'marca': {
+      if (esFechaVacia(valor instanceof Date ? (Number.isNaN(valor.getTime()) ? '' : valor.toISOString()) : String(valor).trim())) return { ok: true, v: null };
       if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? mal('marca de tiempo inválida') : { ok: true, v: valor.toISOString() };
       let s = String(valor).trim().replace(' ', 'T');
       // Sin zona horaria: la hora es la de Caracas (UTC−4, sin cambio de horario).
@@ -72,10 +81,13 @@ function convertir(nombre: string, valor: unknown, c: Campo): { ok: true; v: unk
       const dec = c.tipo === 'monto' ? 2 : c.tipo === 'monto3' ? 3 : 8;
       let s = typeof valor === 'number' ? String(valor) : String(valor).trim();
       if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.'); // decimal con coma
-      if (!/^-?\d{1,14}(\.\d+)?$/.test(s)) return mal(`monto inválido "${String(valor)}"`);
+      // Admite notación científica: el lector ODBC escribe los double con Convert.ToString, y un residuo de
+      // punto flotante (un saldo en cero tras restas) sale como 1.13686837721616E-13.
+      if (!/^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(s)) return mal(`monto inválido "${String(valor)}"`);
       const n = Number(s);
-      if (!Number.isFinite(n)) return mal(`monto inválido "${String(valor)}"`);
-      return { ok: true, v: n.toFixed(dec) };
+      if (!Number.isFinite(n) || Math.abs(n) >= 1e14) return mal(`monto inválido "${String(valor)}"`);
+      const v = n.toFixed(dec);
+      return { ok: true, v: /^-0\.0+$/.test(v) ? v.slice(1) : v }; // -1e-13 → "0.00", no "-0.00"
     }
     case 'entero': {
       const n = typeof valor === 'bigint' ? Number(valor) : Number(String(valor).trim());

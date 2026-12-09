@@ -63,6 +63,32 @@ describe('normalización de filas de a2', () => {
     expect(normalizarRegistro('FACTURAS', { ...base, total_usd: 11.6, saldo_usd: 11.6 }).ok).toBe(true);
   });
 
+  it('un monto en notación científica (residuo de punto flotante del lector ODBC) se acepta y se redondea', () => {
+    const base = { numero: 'F', cliente_codigo: 'A', fecha_emision: '2026-01-01', fecha_vencimiento: '2026-01-10', base_imponible_usd: 10, iva_usd: 1.6, total_usd: 11.6 };
+    const r = normalizarRegistro('FACTURAS', { ...base, saldo_usd: '1.13686837721616E-13' });
+    expect(r.ok && r.registro.saldo_usd).toBe('0.00');
+    expect(normalizarRegistro('FACTURAS', { ...base, saldo_usd: 5e-15 }).ok).toBe(true);
+    const negativo = normalizarRegistro('FACTURAS', { ...base, saldo_usd: -1.1e-13 });
+    expect(negativo.ok && negativo.registro.saldo_usd).toBe('0.00');
+    expect(normalizarRegistro('FACTURAS', { ...base, saldo_usd: '1E+15' }).ok).toBe(false);
+    expect(normalizarRegistro('FACTURAS', { ...base, saldo_usd: '12abc' }).ok).toBe(false);
+  });
+
+  it('la fecha vacía de a2 (1899-12-30) se trata como ausente, no como fecha real', () => {
+    // Opcional: se omite. Como texto (lector ODBC) y como Date (otros controladores).
+    const cli = { codigo: 'EW-1', documento: 'V-1', nombre: 'X', estado: 'ACTIVO', actualizado_en: '1899-12-30' };
+    const r1 = normalizarRegistro('CLIENTES', { ...cli, fecha_alta: '1899-12-30' });
+    expect(r1).toEqual({ ok: true, registro: { codigo: 'EW-1', documento: 'V-1', nombre: 'X', estado: 'ACTIVO' } });
+    const r2 = normalizarRegistro('CLIENTES', { ...cli, fecha_alta: new Date('1899-12-30T00:00:00Z') });
+    expect(r2.ok && 'fecha_alta' in r2.registro).toBe(false);
+    // Obligatoria: se rechaza con un motivo claro.
+    const r3 = normalizarRegistro('FACTURAS', { ...factura, FECHA_VENCIMIENTO: '1899-12-30' });
+    expect(r3.ok).toBe(false);
+    if (!r3.ok) expect(r3.motivo).toContain('fecha_vencimiento: es obligatorio (a2 la tiene vacía)');
+    // Una fecha real de 1900 en adelante no cambia.
+    expect(normalizarRegistro('CLIENTES', { ...cli, fecha_alta: '1900-01-01' }).ok && true).toBe(true);
+  });
+
   it('la huella ignora actualizado_en y el orden de las claves, pero detecta un cambio real', () => {
     const a = { numero: 'F', saldo_usd: '10.00', actualizado_en: '2026-01-01T00:00:00Z' };
     expect(huella(a)).toBe(huella({ saldo_usd: '10.00', actualizado_en: '2027-05-05T00:00:00Z', numero: 'F' }));

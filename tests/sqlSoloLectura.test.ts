@@ -33,4 +33,8 @@ describe('guardia de solo lectura', () => {
     expect(aplicarParametros('SELECT 1 FROM t WHERE f >= :desde', '2026-12-01')).toBe("SELECT 1 FROM t WHERE f >= '2026-12-01'");
     expect(() => aplicarParametros('SELECT :desde', "2026-12-01'; DROP TABLE x;--")).toThrow();
   });
+
+  it(':desde_ts da fecha y hora (columnas DATETIME de DBISAM) y no se confunde con :desde', () => {
+    expect(aplicarParametros('SELECT 1 FROM t WHERE ts >= :desde_ts AND d >= :desde', '2026-12-01')).toBe("SELECT 1 FROM t WHERE ts >= '2026-12-01 00:00:00' AND d >= '2026-12-01'");
+  });
 });
