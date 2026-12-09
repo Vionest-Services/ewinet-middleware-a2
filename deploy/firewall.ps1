@@ -32,11 +32,16 @@ if ($Quitar80) {
 Reemplazar-Regla 'E-Winet MW a2 · HTTPS 443 (solo VPS E-Winet)' 443 $IpEwinet
 if ($Abrir80) { Reemplazar-Regla 'E-Winet MW a2 · HTTP 80 (certificado)' 80 'Any' }
 
-# Verificación: la base de datos NO debe estar abierta a la red.
-$expuestos = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True |
-  Get-NetFirewallPortFilter | Where-Object { $_.LocalPort -match '^(1433|1434|3050|5432|3306|4100)$' }
+# Verificación: la base de datos NO debe estar abierta a internet.
+# 12005/12006 = servidor DBISAM de a2 (a2Server.exe). Si otros equipos de la oficina usan a2 contra esta VM,
+# el 12005 puede estar abierto, pero SOLO para la red local; nunca para "Any" ni hacia internet.
+$expuestos = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object {
+  $regla = $_
+  $_ | Get-NetFirewallPortFilter | Where-Object { $_.LocalPort -match '^(12005|12006|1433|1434|3050|5432|3306|4100)$' } |
+    ForEach-Object { [pscustomobject]@{ Regla = $regla.DisplayName; Puerto = $_.LocalPort; Desde = (($regla | Get-NetFirewallAddressFilter).RemoteAddress -join ',') } }
+}
 if ($expuestos) {
-  Write-Warning 'Hay reglas de ENTRADA que abren puertos de base de datos o del servicio (1433/1434/3050/5432/3306/4100). Revíselas: no deben estar expuestas.'
+  Write-Warning 'Hay reglas de ENTRADA que abren puertos de base de datos o del servicio (12005/12006 de a2, 1433/1434/3050/5432/3306, 4100). Revíselas: ninguna debe permitir "Any" ni direcciones de internet.'
   $expuestos | Format-Table -AutoSize
 } else {
   Write-Host '✔ Ninguna regla de entrada abre la base de datos ni el puerto 4100'
