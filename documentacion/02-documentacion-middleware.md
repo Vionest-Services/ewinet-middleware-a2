@@ -51,7 +51,10 @@ Siete entidades, **en este orden de dependencias** (lo que otras referencian va 
 de cada factura, se une a su factura antes de enviar).
 
 Cada entidad se lee con **una consulta `SELECT`** en `consultas/<entidad>.sql`, cuyas columnas se llaman
-exactamente como los campos del contrato. Plantillas listas en `consultas/plantillas/`.
+exactamente como los campos del contrato. Plantillas genéricas en `consultas/plantillas/`. Para el a2 de
+E-Winet (DBISAM) hay **borradores ya escritos sobre sus tablas reales** en `consultas/a2-dbisam/` (ver
+[05-hallazgos-a2.md](05-hallazgos-a2.md)): cada uno trae en su cabecera la confianza y las advertencias; `planes` y
+`contratos` están bloqueados hasta decidir las brechas del §5 de ese documento.
 
 | Entidad | Obligatorios (`*`) y más importantes |
 |---|---|
@@ -148,7 +151,7 @@ Plantilla completa y comentada: `.env.example`. Resumen:
 | `CORS_ORIGINS` | Orígenes web permitidos, separados por comas | — |
 | `HOST` / `PORT` | Dónde escucha el servicio | `127.0.0.1` / `4100` |
 | `A2_DB_MOTOR` | `odbc` (DBISAM, el motor de a2) · `mssql` · `firebird` · `postgres` · `mysql` · `json` | — |
-| `A2_ODBC_CONEXION` | Solo motor `odbc`: `DSN=a2lectura` (DSN de sistema **de 32 bits**, `ReadOnly=True`) o cadena con `Driver={DBISAM 4 ODBC Driver};ConnectionType=Local;CatalogName=<carpeta>;ReadOnly=True;` | — |
+| `A2_ODBC_CONEXION` | Solo motor `odbc`: `DSN=a2lectura` (DSN de sistema **de 32 bits**, `ReadOnly=True`; en su caso remoto contra el servidor de a2, `127.0.0.1:12005`, cifrado y con usuario de solo lectura: [05](05-hallazgos-a2.md) §6) o la cadena equivalente `Driver={DBISAM 4 ODBC Driver};ConnectionType=Remote;RemoteIPAddress=127.0.0.1;RemotePort=12005;CatalogName=<catálogo>;UID=…;PWD=…;RemoteEncryption=True;RemoteEncryptionPassword=…;ReadOnly=True;` (con `ConnectionType=Local;CatalogName=<carpeta>` solo sobre una copia) | — |
 | `A2_ODBC_POWERSHELL` · `A2_ODBC_SQL_PRUEBA` | Ruta del PowerShell de 32 bits (vacío = el de `SysWOW64`) · consulta de la prueba de conexión | vacío · `SELECT 1` |
 | `A2_DB_HOST` · `A2_DB_PORT` · `A2_DB_NOMBRE` · `A2_DB_USUARIO` · `A2_DB_PASSWORD` | Conexión de **solo lectura** a a2 | host `127.0.0.1` |
 | `INTERVALO_MIN` | Cada cuántos minutos se compara | `10` |
@@ -169,7 +172,7 @@ npm ci                 # instalar (en la VM, con internet; si no, copie node_mod
 npm run build          # compila a dist/
 npm run diagnostico    # prueba conexión de solo lectura + consultas + JWT contra la API. NO envía datos
 npm start              # arranca el servicio (en producción lo hace NSSM, ver documento 03)
-npm test               # 48 pruebas automáticas (no requieren la base de a2)
+npm test               # pruebas automáticas (no requieren la base de a2)
 ```
 
 Para ensayar toda la cadena **sin la base de a2**: `A2_DB_MOTOR=json` y dejar archivos `datos-json/<entidad>.json`
@@ -263,8 +266,11 @@ X-Lote-Id:     facturas-mj3k9x2a-1-Qx7bT2aP        ← único por ciclo, entidad
 | Alertas que debe vigilar | `"El ciclo terminó con error"`, `"rechazó el JWT"`, `"vence en menos de 14 días"`, `"Registros de a2 que no cumplen el contrato"` |
 
 **Limitaciones conocidas (para que no haya sorpresas):**
-- Los **detalles de la estructura de a2** (tablas y columnas) están pendientes del Paso 3 de `01-…md`; las
-  plantillas son genéricas a propósito.
+- La **estructura de a2** ya se levantó de sus archivos ([05](05-hallazgos-a2.md) y [06](06-esquema-tablas-a2.md))
+  y hay consultas en borrador en `consultas/a2-dbisam/`, pero **ninguna se ha ejecutado todavía contra el
+  servidor de a2**: la prueba real es `npm run diagnostico` en la VM. `planes` y `contratos` siguen bloqueados
+  (a2 no guarda velocidades, fecha de inicio ni precio del contrato: §5 del 05), y enviar `tasas` es una decisión
+  pendiente porque en la API la tasa de a2 reemplaza a la del BCV de esa fecha.
 - Los controladores de base de datos (`mssql`, `node-firebird`, `pg`, `mysql2`) están **cargados y tipados pero
   no probados contra una instancia real de a2**: la prueba real es `npm run diagnostico` en la VM.
 - Lecturas de entidades grandes se hacen en memoria (decenas de miles de filas sin problema; si una tabla

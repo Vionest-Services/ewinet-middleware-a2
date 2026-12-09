@@ -4,18 +4,24 @@
 > paso, qué hacer en la máquina virtual para dejar el middleware listo. Lo ejecuta usted en la VM; yo no
 > tengo acceso a ella.
 
+> **Actualización 2026-12-08.** Ya se revisó una copia de los archivos de a2: el motor es DBISAM con su
+> propio servidor (`a2Server.exe`, puerto 12005, conexión cifrada), y ya se conocen las tablas y los campos.
+> Lo verificado está en [05-hallazgos-a2.md](05-hallazgos-a2.md), el esquema completo en
+> [06-esquema-tablas-a2.md](06-esquema-tablas-a2.md) y las consultas borrador en `consultas/a2-dbisam/`.
+> Donde este documento y el 05 no coincidan, **manda el 05**.
+
 ## 0. Lo que sé y lo que NO sé (léalo primero)
 
-**No he visto el motor de base de datos ni el esquema de su instalación de a2.** No voy a inventar nombres
-de tablas ni de columnas: una consulta con un nombre inventado falla o, peor, devuelve datos equivocados a
-una plataforma que cobra. Por eso el middleware se construyó así:
+Cuando se escribió este documento no se conocía el motor ni el esquema de a2 (hoy sí: ver el 05). La regla
+sigue en pie: no se inventan nombres de tablas ni de columnas, porque una consulta con un nombre inventado
+falla o, peor, devuelve datos equivocados a una plataforma que cobra. Por eso el middleware se construyó así:
 
 - Las **consultas SQL viven en archivos** (`consultas/<entidad>.sql`) con una plantilla por entidad
   (`consultas/plantillas/`). Cuando usted me entregue el esquema (paso 2), se llenan con los nombres reales.
 - El **motor es intercambiable** (`A2_DB_MOTOR`): SQL Server, Firebird, PostgreSQL, MySQL/MariaDB o archivos
   JSON. Todo lo demás (normalización, comparación, envío, seguridad) es igual para cualquiera.
 
-Lo que **sí** está resuelto y probado (48 pruebas automáticas + prueba contra la API real): normalización de
+Lo que **sí** está resuelto y probado (pruebas automáticas + prueba contra la API real): normalización de
 tipos, detección de cambios, envío en lotes con reintentos, JWT, guardia de solo lectura y operación 24/7.
 Lo único que falta, y que solo se puede hacer en la VM, es **conectar el middleware a la base real y escribir
 las consultas con las tablas de a2**.
@@ -39,7 +45,7 @@ manuales oficiales** (se descargaron y leyeron el manual de DBISAM 4 y el del dr
 | SQL | Dialecto propio. Fechas: `'AAAA-MM-DD'` (justo lo que genera `:desde`). Soporta `JOIN`, subconsultas en `WHERE`, `CASE`, `CAST`, `COALESCE`, `TRIM`, `SUBSTRING`. **No confíe en `WITH`/CTE** |
 | Cifrado | Una tabla puede tener **contraseña** (Blowfish en la v4). Sin esa clave no se puede leer |
 | Respaldo nativo | El `Backup` de DBISAM produce un archivo que se restaura con el propio motor; no es una carpeta lista para leer |
-| **No verificado** | La **versión** de DBISAM de su a2 (3 o 4), si a2 trae su propio servidor, y si cifró las tablas |
+| **Verificado en sus archivos (2026-12-08)** | a2 **trae su propio servidor** DBISAM (`a2Softway\Server\a2Server.exe`, 12005/12006) con la **conexión cifrada** (`Encryption Password` en `a2Server.ini`). Las tablas **no** están cifradas (se leyeron en claro). La cabecera corresponde a DBISAM 4; la versión exacta, por confirmar con a2Softway. Detalle en [05](05-hallazgos-a2.md) |
 
 ### Cómo lo lee el middleware (ya construido y probado)
 
@@ -51,9 +57,13 @@ fechas y errores. **No se ha probado contra DBISAM real** (no tengo acceso): esa
 
 ### Árbol de decisión (haga primero el diagnóstico de más abajo)
 
+**Su caso es la rama «SÍ»**: en sus archivos está el servidor de a2 (`a2Server.exe`) configurado en el 12005.
+Confírmelo en la VM con el paso 1 del diagnóstico.
+
 ```
 ¿Hay un servidor DBISAM escuchando (puerto 12005)?
- ├─ SÍ  → ConnectionType=Remote, ReadOnly=True, usuario de solo lectura. Lo mejor: el servidor coordina el acceso.
+ ├─ SÍ  → ConnectionType=Remote, ReadOnly=True, usuario de solo lectura, RemoteEncryption=True con la
+ │        Encryption Password de a2Server.ini. Lo mejor: el servidor coordina el acceso.   ← SU CASO
  └─ NO (acceso local a la carpeta)
       ├─ ¿Tablas con contraseña? → pedir la clave/lectura a a2Softway
       ├─ Opción 1 (recomendada): leer una COPIA de la carpeta
@@ -105,7 +115,10 @@ Si el paso 4 no muestra nada, el driver ODBC **no está instalado** y hay que ob
 
 1. Abra el administrador **de 32 bits**: `C:\Windows\SysWOW64\odbcad32.exe` (el de 64 bits no ve el driver).
 2. **DSN de sistema → Agregar → DBISAM 4 ODBC Driver** (nombre sugerido `a2lectura`).
-3. Local + carpeta de la **copia** (Opción 1) o de la base original (Opción 2), con **solo lectura** (`ReadOnly=True`). Si es Remoto: host `127.0.0.1`, puerto `12005`, usuario de solo lectura.
+3. **Remoto (su caso)**: IP `127.0.0.1`, puerto `12005`, el **catálogo** con que el servidor publica `Empre001\Data`,
+   un usuario de **solo lectura** del servidor, **conexión cifrada** activada con la `Encryption Password` de
+   `a2Server.ini` (si no coincide, el servidor rechaza la conexión) y **solo lectura** (`ReadOnly=True`).
+   Local (solo para una copia): carpeta de la **copia** (Opción 1) o de la base original (Opción 2), con `ReadOnly=True`.
 4. En `.env`:
    ```ini
    A2_DB_MOTOR=odbc

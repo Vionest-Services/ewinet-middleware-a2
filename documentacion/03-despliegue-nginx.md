@@ -21,7 +21,10 @@ configurar → probar → publicar con nginx → abrir puertos → verificar.
 | Salida | 123/UDP | NTP (`time.windows.com`, `pool.ntp.org`) | A y B | **Hora exacta: los JWT dependen del reloj** |
 | Salida | 80/TCP y 443/TCP | Internet | solo instalación | Descargar Node.js, paquetes npm, nginx, win-acme |
 | **Local** | 4100/TCP | `127.0.0.1` | A y B | El servicio Node. **No se abre en el firewall** |
-| **Local** | 1433 / 3050 / 5432 / 3306 | `127.0.0.1` | A y B | La base de datos de a2. **No debe estar abierta a la red** |
+| **Local** | 12005/TCP | `127.0.0.1` (y la red local solo si otras PC usan a2) | A y B | Servidor DBISAM de a2 (`a2Server.exe`); el middleware se conecta aquí. **Nunca abierto a internet** |
+| **Local** | 12006/TCP | `127.0.0.1` (utilidad de administración) | A y B | Administración del servidor de a2. **No se abre** |
+| **Local** | 1433 / 3050 / 5432 / 3306 | `127.0.0.1` | A y B | Otros motores (si a2 no fuera DBISAM). **No deben estar abiertos a la red** |
+| Salida | 80/TCP | `app.a2softway.com.ve` | — | Lo usa **a2** (no el middleware) para validar su licencia: no lo bloquee |
 
 Si el proveedor de la VM o el router hace *NAT*, el reenvío del 443 (y temporalmente el 80) hacia la VM lo
 solicita usted al proveedor, igual que ya lo hizo con el VPS. El filtro por IP se aplica **dos veces**: en el
@@ -71,7 +74,7 @@ La carpeta es `middleware-a2/` del repositorio. Cópiela **sin** `node_modules`,
 cd C:\ewinet\middleware-a2
 npm ci                 # instala dependencias (necesita internet)
 npm run build          # genera dist\
-npm test               # opcional: 48 pruebas; no necesitan la base de a2
+npm test               # opcional: pruebas automáticas; no necesitan la base de a2
 ```
 
 ## Paso 4 · Usuario de solo lectura en la base de datos
@@ -91,10 +94,11 @@ notepad .env
 Complete como mínimo: `EWINET_JWT`, `A2_JWT_PUBLIC_KEY` (ambos los entrega quien administra la API, ver
 `02-…md` §3.1) y la conexión a la base: con DBISAM, `A2_DB_MOTOR=odbc` y `A2_ODBC_CONEXION=DSN=a2lectura`
 (antes cree ese DSN **de sistema, de 32 bits**, en solo lectura, con `C:\Windows\SysWOW64\odbcad32.exe`: ver
-`01-…md` §0-bis; el PowerShell de 32 bits ya viene con Windows y no hay que instalar nada más). Con otro motor:
-`A2_DB_MOTOR`, `A2_DB_NOMBRE`, `A2_DB_USUARIO`, `A2_DB_PASSWORD`. Si DBISAM corre como servidor (puerto 12005), ese
-puerto **no se abre al exterior**: solo lo usa el propio servidor de la VM. Pegue cada valor en **una sola
-línea**, sin comillas. Después restrinja el archivo (lo repite el script del paso 7, pero conviene ya):
+`01-…md` §0-bis; el PowerShell de 32 bits ya viene con Windows y no hay que instalar nada más). En su caso el DSN
+es **remoto contra el servidor de a2** (`127.0.0.1`, puerto `12005`), con el catálogo, un usuario de solo lectura y
+la conexión cifrada (`05-…md` §6). Con otro motor: `A2_DB_MOTOR`, `A2_DB_NOMBRE`, `A2_DB_USUARIO`,
+`A2_DB_PASSWORD`. El 12005 **no se abre a internet**; si otras PC de la oficina usan a2, solo a la red local
+(ver la tabla de puertos). Pegue cada valor en **una sola línea**, sin comillas. Después restrinja el archivo (lo repite el script del paso 7, pero conviene ya):
 
 ```powershell
 icacls .\.env /inheritance:r /grant:r "BUILTIN\Administrators:F" | Out-Null
@@ -102,14 +106,17 @@ icacls .\.env /inheritance:r /grant:r "BUILTIN\Administrators:F" | Out-Null
 
 ## Paso 6 · Consultas y prueba de conexión (todavía sin enviar nada)
 
-1. Copie cada plantilla de `consultas\plantillas\*.sql` a `consultas\` y reemplace lo que está entre `< >`
-   con las tablas y columnas reales de a2 (`01-…md` §3, pasos 3 y 4).
+1. Copie a `consultas\` los borradores de `consultas\a2-dbisam\*.sql`, que ya usan las tablas reales de a2 (lea la
+   cabecera de cada uno). **No copie** `planes.sql` ni `contratos.sql` mientras sigan bloqueados, ni `tasas.sql`
+   hasta que E-Winet decida si la tasa de a2 debe reemplazar a la del BCV (`05-…md` §5). Una entidad sin archivo
+   no se sincroniza: el servicio solo lo avisa.
 2. Ejecute:
    ```powershell
    npm run diagnostico
    ```
    Debe terminar sin `✘`: conexión de solo lectura, cada consulta con sus filas, cero registros inválidos
-   inexplicables, y `JWT aceptado` contra la API. **No envía datos.**
+   inexplicables, y `JWT aceptado` contra la API. **No envía datos.** El único `✘` esperado es
+   `no existe consultas/<entidad>.sql` para las entidades que, a propósito, no copió en el punto 1.
 3. Solo cuando esté limpio, siga.
 
 ## Paso 7 · Instalar como servicio de Windows (24/7)
