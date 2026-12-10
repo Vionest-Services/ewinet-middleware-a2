@@ -1,6 +1,6 @@
--- BORRADOR para a2 (DBISAM, Empre001) · clientes.sql · confianza: ALTA
+-- Consulta para a2 (DBISAM, Empre001) · clientes.sql · confianza: ALTA
 -- Origen: Sclientes (2.598 clientes). FC_STATUS = 1 es cliente activo: 746 de los 773 con estado 1
--- tuvieron factura en oct-nov 2026, contra 46 de 1.825 con estado 0 (documentacion/05-hallazgos-a2.md §4.3).
+-- tuvieron factura en oct-nov 2026, contra 46 de 1.825 con estado 0 (documentacion/04-hallazgos-a2.md §4.3).
 -- a2 no distingue «suspendido»: solo ACTIVO / INACTIVO.
 -- FC_TELEFONO admite 40 caracteres y el contrato 30: se recorta (21 clientes lo superan).
 -- FC_DIRECCION1 es un campo Memo: si DBISAM no acepta SUBSTRING sobre Memo, deje solo  c.FC_DIRECCION1.

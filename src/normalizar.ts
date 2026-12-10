@@ -1,23 +1,21 @@
-import { createHash } from 'node:crypto';
-import { ESPEC, ESPEC_RENGLON, type Campo, type Entidad, type Registro } from './contrato.js';
+import { createHash } from 'crypto';
+import { ESPEC, ESPEC_RENGLON, type Campo, type Entidad, type Registro } from './contrato';
+import { base64Url, diaCaracas } from './util';
 
-// Convierte una fila cruda de la base de datos de a2 (tipos del controlador: Date,
-// Decimal, Buffer, CHAR con relleno…) en el JSON del contrato. Cada campo se
-// normaliza según su tipo; lo que no calza se descarta con un motivo claro.
+// Convierte una fila cruda de la base de datos de a2 (texto del lector ODBC, o tipos de JSON)
+// en el JSON del contrato. Cada campo se normaliza según su tipo; lo que no calza se
+// descarta con un motivo claro.
 
 export type Resultado = { ok: true; registro: Registro } | { ok: false; clave: string | null; motivo: string };
 
-const ZONA = process.env.ZONA_HORARIA ?? 'America/Caracas';
-
-/** Los controladores devuelven las columnas en mayúsculas o minúsculas según el motor. */
+/** Los nombres de columna pueden llegar en mayúsculas o minúsculas. */
 const minusculas = (fila: Record<string, unknown>): Registro => Object.fromEntries(Object.entries(fila).map(([k, v]) => [k.toLowerCase(), v]));
 
 function fechaDeDate(d: Date): string {
-  // Una columna DATE llega como medianoche UTC: se toma el día UTC tal cual.
-  // Una columna con hora (DATETIME) se lleva al día de calendario de Caracas.
+  // Una fecha sin hora llega como medianoche UTC: se toma el día UTC tal cual.
+  // Una con hora se lleva al día de calendario de Caracas.
   const esMedianocheUtc = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
-  if (esMedianocheUtc) return d.toISOString().slice(0, 10);
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  return esMedianocheUtc ? d.toISOString().slice(0, 10) : diaCaracas(d);
 }
 
 function esFechaReal(s: string) {
@@ -144,5 +142,5 @@ function estable(v: unknown): unknown {
 /** Huella del registro. `actualizado_en` no cuenta: solo importa que cambie el contenido. */
 export function huella(registro: Registro): string {
   const { actualizado_en: _omitido, ...resto } = registro;
-  return createHash('sha256').update(JSON.stringify(estable(resto)), 'utf8').digest('base64url').slice(0, 22);
+  return base64Url(createHash('sha256').update(JSON.stringify(estable(resto)), 'utf8').digest()).slice(0, 22);
 }

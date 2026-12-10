@@ -11,17 +11,7 @@ export interface Consulta {
 export interface Fuente {
   readonly motor: string;
   leer(consulta: Consulta): Promise<Fila[]>;
-  /** Prueba de conexión (SELECT trivial). */
+  /** Prueba de conexión (una consulta trivial). */
   probar(): Promise<void>;
   cerrar(): Promise<void>;
-}
-
-/** Carga un controlador opcional con un mensaje útil si no está instalado. */
-export async function cargarControlador<T = any>(paquete: string): Promise<T> { // eslint-disable-line @typescript-eslint/no-explicit-any
-  try {
-    const m = (await import(paquete)) as { default?: T } & T;
-    return (m.default ?? m) as T;
-  } catch (e) {
-    throw new Error(`Falta el controlador "${paquete}". Instálelo con: npm install ${paquete}  (${e instanceof Error ? e.message : String(e)})`);
-  }
 }

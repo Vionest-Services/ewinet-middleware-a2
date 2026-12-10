@@ -6,9 +6,9 @@
   Opcional: -ConConteos agrega cuántas filas tiene cada tabla (un COUNT(*) por tabla; en DBISAM toma
   candados de lectura breves, por eso NO viene activado).
 
-  Ejecútelo con el PowerShell de 32 BITS (el driver ODBC de DBISAM es de 32 bits):
+  Ejecútelo con el PowerShell de 32 BITS (el driver ODBC de DBISAM es de 32 bits). Compatible con PowerShell 2.0:
     C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass `
-      -File .\scripts\extraer-esquema.ps1 -Conexion "DSN=a2lectura" -Salida C:\esquema-a2.md
+      -File .\scripts\extraer-esquema.ps1 -Conexion "DSN=a2lectura" -Salida C:\ewinet\esquema-a2.md
 
   El archivo resultante se puede compartir: contiene nombres de tablas y columnas, no información de clientes.
 #>
@@ -37,7 +37,7 @@ try {
   [void]$sb.AppendLine("- Driver: $($con.Driver) · Servidor/versión: $($con.ServerVersion)")
   [void]$sb.AppendLine('')
 
-  $tablas = $con.GetSchema('Tables') | Where-Object { (Valor $_ @('TABLE_TYPE')) -in @('TABLE', 'BASE TABLE', 'VIEW', '') }
+  $tablas = $con.GetSchema('Tables') | Where-Object { @('TABLE', 'BASE TABLE', 'VIEW', '') -contains (Valor $_ @('TABLE_TYPE')) }
   $columnas = $con.GetSchema('Columns')
   $indices = $null
   try { $indices = $con.GetSchema('Indexes') } catch { $indices = $null }
@@ -71,7 +71,7 @@ try {
         [void]$sb.AppendLine('Índices:')
         foreach ($g in ($ix | Group-Object { Valor $_ @('INDEX_NAME') })) {
           $campos = ($g.Group | Sort-Object { [int](Valor $_ @('ORDINAL_POSITION')) } | ForEach-Object { Valor $_ @('COLUMN_NAME') }) -join ', '
-          $unico = if ((Valor $g.Group[0] @('NON_UNIQUE')) -in @('False', '0')) { ' (único)' } else { '' }
+          $unico = if (@('False', '0') -contains (Valor $g.Group[0] @('NON_UNIQUE'))) { ' (único)' } else { '' }
           [void]$sb.AppendLine("- $($g.Name): $campos$unico")
         }
       }

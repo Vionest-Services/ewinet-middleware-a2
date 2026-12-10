@@ -1,23 +1,34 @@
-import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import { leerConfig, type Config } from '../src/config.js';
-import { crearLogger } from '../src/logger.js';
+import * as assert from 'assert';
+import * as fs from 'fs';
+import * as http from 'http';
+import * as os from 'os';
+import * as path from 'path';
+import { leerConfig, type Config } from '../src/config';
+import { crearLogger } from '../src/logger';
+
+const fsp = fs.promises;
 
 export const log = crearLogger('silent');
 
 export async function carpetaTemporal(prefijo = 'mw-a2-') {
-  return mkdtemp(path.join(tmpdir(), prefijo));
+  return fsp.mkdtemp(path.join(os.tmpdir(), prefijo));
 }
 
 export async function escribirJson(dir: string, id: string, filas: unknown[]) {
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, `${id}.json`), JSON.stringify(filas), 'utf8');
+  await fsp.mkdir(dir, { recursive: true });
+  await fsp.writeFile(path.join(dir, `${id}.json`), JSON.stringify(filas), 'utf8');
 }
 
 export function config(extra: Record<string, string> = {}): Config {
   return leerConfig({ NODE_ENV: 'test', A2_DB_MOTOR: 'json', ...extra } as NodeJS.ProcessEnv);
+}
+
+/** Comprueba que `real` tenga al menos los campos de `esperado` con esos valores. */
+export function contiene(real: unknown, esperado: Record<string, unknown>) {
+  assert.ok(real && typeof real === 'object', `se esperaba un objeto y llegó ${String(real)}`);
+  const parcial: Record<string, unknown> = {};
+  for (const k of Object.keys(esperado)) parcial[k] = (real as Record<string, unknown>)[k];
+  assert.deepStrictEqual(parcial, esperado);
 }
 
 export interface PeticionApi {
@@ -32,7 +43,7 @@ type Respuesta = { estado: number; cuerpo: unknown; cabeceras?: Record<string, s
 /** API de E-Winet simulada: guarda lo que recibe y responde según `responder` (por defecto, todo bien). */
 export async function apiFalsa(responder: (p: PeticionApi, n: number) => Respuesta = () => undefined) {
   const peticiones: PeticionApi[] = [];
-  const servidor: Server = createServer((req: IncomingMessage, res) => {
+  const servidor = http.createServer((req, res) => {
     const trozos: Buffer[] = [];
     req.on('data', (t: Buffer) => trozos.push(t));
     req.on('end', () => {

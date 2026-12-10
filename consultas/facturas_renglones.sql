@@ -1,4 +1,4 @@
--- BORRADOR para a2 (DBISAM, Empre001) · facturas_renglones.sql · confianza: ALTA
+-- Consulta para a2 (DBISAM, Empre001) · facturas_renglones.sql · confianza: ALTA
 -- Origen: SDetalleVenta con FDI_TIPOOPERACION = 11 (renglones de factura). FDI_DOCUMENTO es el número de la
 -- factura (coincide en el 100 % de la muestra). FDI_PRECIOCONDESCUENTO es el precio UNITARIO sin IVA:
 -- base de la factura = Σ precio × cantidad (verificado en 407 de 408 facturas con cantidades distintas de 1).

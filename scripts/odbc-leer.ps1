@@ -7,6 +7,7 @@
   Por qué existe: el driver ODBC de DBISAM es de 32 bits y no se puede cargar desde un Node.js de 64 bits.
   PowerShell de 32 bits (C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe) sí puede, y usa
   System.Data.Odbc, que ya viene con Windows: no hay módulos nativos que compilar.
+  Compatible con PowerShell 2.0 (el de Windows Server 2008 R2).
 
   La cadena de conexión llega por la variable de entorno A2_ODBC_CONEXION (no por la línea de comandos,
   para que no se vea en la lista de procesos). La consulta llega en un archivo UTF-8.
@@ -22,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 
 try {
   $cadena = $env:A2_ODBC_CONEXION
-  if ([string]::IsNullOrWhiteSpace($cadena)) { throw 'Falta la variable de entorno A2_ODBC_CONEXION' }
+  if (-not $cadena -or $cadena.Trim() -eq '') { throw 'Falta la variable de entorno A2_ODBC_CONEXION' }
   $sql = [System.IO.File]::ReadAllText($ArchivoSql, [System.Text.Encoding]::UTF8)
 
   $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -71,7 +72,9 @@ try {
     $rd = $cmd.ExecuteReader()
     try {
       $n = $rd.FieldCount
-      $nombres = for ($i = 0; $i -lt $n; $i++) { Escapar ($rd.GetName($i).ToLowerInvariant()) }
+      # Siempre un arreglo (con una sola columna, PowerShell devolvería un texto y [0] sería su primera letra).
+      $nombres = New-Object 'string[]' $n
+      for ($i = 0; $i -lt $n; $i++) { $nombres[$i] = Escapar ($rd.GetName($i).ToLowerInvariant()) }
       $salida.Write('[')
       $primera = $true
       while ($rd.Read()) {

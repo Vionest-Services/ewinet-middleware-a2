@@ -1,35 +1,30 @@
-# 05 · Hallazgos en los archivos de a2 (análisis del 2026-12-08)
+# 04 · Hallazgos en los archivos de a2 (análisis del 2026-12-08 y 2026-12-09)
 
-Resultado de revisar la copia de a2 entregada el 2026-12-08 (`a2-data`, `a2Softway` y un `.7z`). Cambia y
-completa lo que decía [01-metodo-de-extraccion.md](01-metodo-de-extraccion.md): ya no son supuestos, son
-hechos verificados sobre los archivos reales. El esquema completo de las 112 tablas está en
-[06-esquema-tablas-a2.md](06-esquema-tablas-a2.md) y las consultas borrador en `consultas/a2-dbisam/`.
+Resultado de revisar la copia de a2 entregada (`a2-data`, `a2Softway` y un `.7z`): hechos verificados sobre los
+archivos reales. Dónde están los datos y cómo conectarse está en [01](01-metodo-de-extraccion.md); el esquema de las
+112 tablas, en [05-esquema-tablas-a2.md](05-esquema-tablas-a2.md); las consultas, en `consultas\`.
 
 ## Resumen
 
-1. **a2 corre su propio servidor DBISAM** (`a2Server.exe`, puerto **12005**, administración **12006**), con
-   contraseña de configuración y **contraseña de cifrado de la conexión**. La forma correcta de leer es
-   **ODBC en modo remoto contra `127.0.0.1:12005`, cifrado y con un usuario de solo lectura**.
-2. Los datos de la empresa están en `a2Softway\Empre001\Data` (≈1,2 GB). Los ejercicios cerrados, en
-   `Empre001\HISTORIA\PERIODO_1` a `PERIODO_20`.
+1. a2 usa **DBISAM 4** y trae su propio servidor (`a2Server.exe`, puerto **12005**, administración **12006**,
+   conexión cifrada). Según su configuración, las PCs abren las tablas directo en la carpeta compartida `S:`; si
+   a2Server está en uso o no se confirma en la VM con `deploy\revisar-vm.ps1` ([01](01-metodo-de-extraccion.md) §3).
+2. Los datos de la empresa están en `Empre001\Data` (≈1,2 GB); en producción, en
+   `\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA`. Los ejercicios cerrados, en `Empre001\HISTORIA\PERIODO_1` a `PERIODO_20`.
 3. Ya tenemos **el esquema completo** (tablas, campos, tipos, nombres de índices), leído de las cabeceras de los
    archivos sin ejecutar ningún programa de a2.
 4. Se identificó de dónde sale cada entidad del contrato. **Zonas, clientes, facturas, renglones y cobros se
    pueden extraer**; **planes y contratos no**, porque a2 no guarda campos que el contrato v1.0 exige (§5).
 5. a2 guarda los montos **en bolívares** y la tasa de cada factura; los USD se calculan con esa tasa.
-6. a2 guarda la **fecha vacía como 1899-12-30**. El middleware ya la trata como ausente (corregido hoy).
+6. a2 guarda la **fecha vacía como 1899-12-30**. El middleware la trata como ausente.
 
 ---
 
-## 1. Qué se recibió y cómo se analizó
+## 1. Cómo se analizó
 
-| Archivo | Qué es | ¿Se usó? |
-|---|---|---|
-| `a2-data\a2Softway\` | Programa a2 + **carpeta de datos** `Empre001` + servidor `Server\a2Server.exe` | Sí |
-| `a2-data\Database System Utility.exe` | Utilidad de Elevate Software para abrir tablas DBISAM, ver su estructura, ejecutar SQL y administrar el servidor | No se ejecutó |
-| `a2Softway\` | Copia del programa (ejecutables, DLL, ayuda) | Solo para identificar la versión |
-| `a2DiarioHM 2026-04-08 ….7z` | Respaldo de **a2 Contabilidad** (tablas `a2C…`: diario, activos, auxiliares) | No: no tiene datos de cobranza |
-| `a2-data.zip`, `a2Softway.zip` | Los mismos datos comprimidos | No (se usó la versión descomprimida) |
+Qué hay en cada carpeta recibida: [01](01-metodo-de-extraccion.md) §1. Se usó `a2-data\a2Softway\` (a2 instalado
+con los datos de `Empre001`); de `a2Softway\a2Softway\`, solo su configuración de empresas y la versión. El `.7z`
+(a2 Contabilidad) no tiene datos de cobranza.
 
 **Método (100 % lectura y sin programas de a2):**
 - Se leyeron las **cabeceras** de cada archivo `.dat` (definición de campos) y `.idx` (nombres de índices).
@@ -48,21 +43,23 @@ hechos verificados sobre los archivos reales. El esquema completo de las 112 tab
 | Elemento | Hallazgo |
 |---|---|
 | Programa | **a2 Herramienta Administrativa 13.01.0** (según `Leeme.txt` y los boletines) |
-| Motor | **DBISAM**: archivos `.dat` / `.idx` / `.blb`, candados `dbisam.lck`. La estructura de la cabecera corresponde a DBISAM 4 (versión exacta por confirmar con a2Softway) |
-| Servidor | `a2Softway\Server\a2Server.exe` + `a2Server.ini`: puerto **12005**, administración **12006**, escucha en **todas las direcciones** (`Server Address` vacío), `Configuration Password` y **`Encryption Password`** definidas, `Large File Support=1` |
+| Motor | **DBISAM 4** (por la estructura de la cabecera; versión exacta por confirmar con a2Softway): archivos `.dat` / `.idx` / `.blb`. Tablas sin cifrar y con la firma estándar de DBISAM (`DBISAM_SIG`) |
+| Candados | a2 (`A2Admin.exe`, sus DLL y `a2Server.exe`) usa el archivo **`a2Server.lck`**, no el `dbisam.lck` predeterminado. En la carpeta de datos de la copia están los dos ([01](01-metodo-de-extraccion.md) §3) |
+| Servidor | `a2Softway\Server\a2Server.exe` + `a2Server.ini`: puerto **12005**, administración **12006**, escucha en **todas las direcciones** (`Server Address` vacío), `Configuration Password` y **`Encryption Password`** definidas, `Large File Support=1`. Su registro muestra que se ha usado |
 | Usuarios del servidor | En `a2Server.scf` (cifrado con la contraseña de configuración). No se pudo leer, y no se intentó |
-| Empresas | Una sola carpeta, `Empre001` (la lista de empresas está en `a2Softway\sempresas.dat`) |
+| Empresas | Una sola, `Empre001`. El registro `sempresas.dat` (carpeta del programa) guarda la carpeta de datos (`FE_DIRDATOS`), el tipo de conexión (`FE_TIPOCONEXION` = 0) y la dirección de a2Server (`127.0.0.1:12005`). En producción: `\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA\`, la carpeta que las PCs ven como `S:` |
+| Driver ODBC | **No hay** driver ODBC de DBISAM en ninguna de las carpetas recibidas ([01](01-metodo-de-extraccion.md) §4) |
 | Datos actuales | `Empre001\Data`: 112 tablas con estructura legible. Las grandes: `Scuentasxcobrar` 154 MB, `SOperacionInv` 63 MB, `STransCuentas` 34 MB, `SDetalleVenta` 21 MB, `Sclientes` 9,5 MB |
 | Histórico | `Empre001\HISTORIA\PERIODO_1…20` (cierres de ejercicio, 2–320 MB cada uno) y `CONCILIACIONES` |
 | Licencia | `logger.log` muestra que a2 verifica su licencia en `http://app.a2softway.com.ve` (salida por el puerto 80). **No lo bloquee** al configurar el firewall |
 
 > **Seguridad:** el servidor de a2 escucha en todas las direcciones. Si otros equipos de la oficina usan a2 contra
 > esta VM, el 12005 puede estar abierto, pero **solo para la red local**. Nunca debe verse desde internet.
-> `deploy/firewall.ps1` ahora lo revisa.
+> `deploy\revisar-vm.ps1` lo revisa.
 
 ## 3. Tablas que interesan (resumen)
 
-Esquema completo en [06-esquema-tablas-a2.md](06-esquema-tablas-a2.md). Filas contadas en la copia:
+Esquema completo en [05-esquema-tablas-a2.md](05-esquema-tablas-a2.md). Filas contadas en la copia:
 
 | Tabla | Filas | Qué guarda | Campos clave |
 |---|---|---|---|
@@ -89,19 +86,19 @@ Esquema completo en [06-esquema-tablas-a2.md](06-esquema-tablas-a2.md). Filas co
 
 ## 4. De dónde sale cada entidad del contrato
 
-Borradores listos para probar en `consultas/a2-dbisam/` (DBISAM SQL). **No se cargan solos**: se copian a
-`consultas/<entidad>.sql` después de revisarlos y de pasar `npm run diagnostico` en la VM.
+Consultas en DBISAM SQL, validadas sobre la copia. Las de `consultas\` se cargan; las de `consultas\pendientes\`
+no, hasta resolver lo que indica la tabla. La prueba con la base real es `dist\diagnostico.js` en la VM.
 
-| Entidad | Origen en a2 | Confianza | Estado del borrador |
+| Entidad | Origen en a2 | Confianza | Consulta |
 |---|---|---|---|
-| ZONAS | `Szonas` | Alta | Listo para probar |
-| PLANES | `Sinventario` (categoría `COT`) + `a2InvCostosPrecios` | Baja | **Bloqueado**: faltan velocidades (§5) |
-| CLIENTES | `Sclientes` | Alta | Listo para probar |
-| CONTRATOS | `Scargosfijos` + `Sclientes` | Baja | **Bloqueado**: faltan fecha de inicio y precio (§5) |
-| FACTURAS | `Scuentasxcobrar` tipo 1 + `SOperacionInv` tipo 11 + deuda tipo 54 | Media | Listo para probar |
-| RENGLONES | `SDetalleVenta` tipo 11 | Alta | Listo para probar |
-| COBROS | `Scuentasxcobrar` tipo 4 → deuda 54 → factura 1 | Media | Listo para probar, **sin referencia ni banco** (§5) |
-| TASAS | `Smoneda` (dólar) | Alta en el dato | **Decidir antes** (§5) |
+| ZONAS | `Szonas` | Alta | `consultas\zonas.sql` |
+| PLANES | `Sinventario` (categoría `COT`) + `a2InvCostosPrecios` | Baja | `pendientes\planes.sql`: faltan velocidades (§5) |
+| CLIENTES | `Sclientes` | Alta | `consultas\clientes.sql` |
+| CONTRATOS | `Scargosfijos` + `Sclientes` | Baja | `pendientes\contratos.sql`: faltan fecha de inicio y precio (§5) |
+| FACTURAS | `Scuentasxcobrar` tipo 1 + `SOperacionInv` tipo 11 + deuda tipo 54 | Media | `consultas\facturas.sql` |
+| RENGLONES | `SDetalleVenta` tipo 11 | Alta | `consultas\facturas_renglones.sql` |
+| COBROS | `Scuentasxcobrar` tipo 4 → deuda 54 → factura 1 | Media | `consultas\cobros.sql`, **sin referencia ni banco** (§5) |
+| TASAS | `Smoneda` (dólar) | Alta en el dato | `pendientes\tasas.sql`: decidir antes (§5) |
 
 ### 4.1 Zonas
 `FZ_CODIGO` (máx. 2 caracteres), `FZ_DESCRIPCION`, activa si `FZ_STATUS = 1` (5 de 18). El `FC_ZONA` de los
@@ -135,7 +132,7 @@ no indica vigencia, así que no sirven como estado.
   En 332 facturas desde junio-2026 hay más de una deuda por factura; por eso el borrador las suma. El 13 % de
   las recientes (213 de 1.612) no tiene deuda: para esas se usa el saldo de la propia factura, que en la copia
   es igual al total. Una factura reciente tiene saldo mayor que el total: el middleware la rechaza y la
-  reporta en `npm run diagnostico`.
+  reporta en `dist\diagnostico.js`.
 - El borrador agrupa por los **alias** de las columnas: DBISAM exige que todo lo del `GROUP BY` esté en el
   `SELECT`. Simulado sobre la copia: 1.612 facturas recientes, una fila por número, ninguna sin saldo.
 - **Número de control** = `SOperacionInv.FTI_NUMEROCONTROL`.
@@ -172,25 +169,11 @@ historial**: solo la tasa actual.
 | 6 | **Facturas sin tasa** | Las que no la tengan se omiten (`FTI_FACTORREFERENCIA > 1`) | En la muestra reciente no falta ninguna |
 | 7 | **Anuladas** | El campo `anulada` no se envía | Las anulaciones están en `Data\Anulaciones` (tablas aparte); revisar si hace falta |
 
-## 6. Cómo conectarse (actualiza la sección 0-bis de 01)
+## 6. Qué falta confirmar (con a2Softway o con quien opera a2)
 
-1. **Modo remoto** contra el servidor de a2 en la misma VM: `ConnectionType=Remote`, `RemoteIPAddress=127.0.0.1`,
-   `RemotePort=12005`.
-2. **Cifrado**: `RemoteEncryption=True` y `RemoteEncryptionPassword` = la `Encryption Password` de
-   `a2Server.ini`. Si no coincide, el servidor rechaza la conexión.
-3. **Usuario de solo lectura** en el servidor DBISAM: lo crea quien administra a2, desde su herramienta o con la
-   utilidad de administración, usando la contraseña de configuración. **No use el usuario administrador.**
-4. **Catálogo** (base de datos): el nombre con que el servidor publica la carpeta `Empre001\Data`. Se ve en la
-   utilidad de administración del servidor; pregúntelo a a2Softway si no lo encuentra.
-5. Pruebe con `scripts/extraer-esquema.ps1` (solo estructura) y luego con `npm run diagnostico`.
-
-> **Para pruebas sin tocar el servidor**: la utilidad `Database System Utility.exe` abre una **copia** de
-> `Empre001\Data` en modo local. Úsela sobre la copia, nunca sobre la carpeta en producción.
-
-## 7. Qué falta confirmar (con a2Softway o con quien opera a2)
-
-1. Nombre del **catálogo** del servidor, y creación de un **usuario de solo lectura**.
-2. Si hay **licencia del driver ODBC de DBISAM** para este uso.
+1. Si las PCs trabajan **por a2Server o directo sobre la carpeta** compartida (lo mide `deploy\revisar-vm.ps1`). En
+   modo Remoto: el nombre de la base de datos en a2Server y un **usuario de solo lectura**.
+2. El **driver ODBC de DBISAM 4**: si a2Softway lo tiene o hay que comprarlo, y la versión exacta de DBISAM.
 3. Significado de los tipos de transacción 2, 5, 6, 7, 9 y 55.
 4. Cómo se une un pago (tipo 4) con su movimiento bancario en `STransCuentas`.
 5. Qué **nivel de precio** se cobra a cada cliente y en qué moneda está.

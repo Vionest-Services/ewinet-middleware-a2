@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import type { Entidad } from './contrato.js';
+import * as fs from 'fs';
+import * as path from 'path';
+import type { Entidad } from './contrato';
+
+const fsp = fs.promises;
 
 // Memoria de lo ya enviado: clave natural → huella del último contenido ENTREGADO.
 // Se guarda en un archivo por entidad (escritura atómica: temporal + renombrar) para
@@ -20,7 +21,7 @@ export class AlmacenEstado {
 
   /** ¿Ya hubo una carga inicial de esta entidad? Si no, se lee completa (sin ventana de fechas). */
   existe(e: Entidad) {
-    return this.cache.has(e) || existsSync(this.archivo(e));
+    return this.cache.has(e) || fs.existsSync(this.archivo(e));
   }
 
   async cargar(e: Entidad): Promise<Huellas> {
@@ -28,7 +29,7 @@ export class AlmacenEstado {
     if (previo) return previo;
     let mapa: Huellas = new Map();
     try {
-      mapa = new Map(Object.entries(JSON.parse(await readFile(this.archivo(e), 'utf8')) as Record<string, string>));
+      mapa = new Map(Object.entries(JSON.parse(await fsp.readFile(this.archivo(e), 'utf8')) as Record<string, string>));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw new Error(`Estado de ${e} ilegible (${this.archivo(e)}): bórrelo para recargar todo. ${String(err)}`);
     }
@@ -39,14 +40,18 @@ export class AlmacenEstado {
   async guardar(e: Entidad): Promise<void> {
     const mapa = this.cache.get(e);
     if (!mapa) return;
-    await mkdir(this.dir, { recursive: true });
-    const destino = this.archivo(e);
-    const temporal = `${destino}.${process.pid}.tmp`;
-    await writeFile(temporal, JSON.stringify(Object.fromEntries(mapa)), 'utf8');
-    await rename(temporal, destino);
+    await escribirAtomico(this.archivo(e), JSON.stringify(Object.fromEntries(mapa)));
   }
 
   async total(e: Entidad) {
     return (await this.cargar(e)).size;
   }
+}
+
+/** Escribe en un temporal y lo renombra: nunca queda un archivo a medias. */
+export async function escribirAtomico(destino: string, contenido: string): Promise<void> {
+  await fsp.mkdir(path.dirname(destino), { recursive: true });
+  const temporal = `${destino}.${process.pid}.tmp`;
+  await fsp.writeFile(temporal, contenido, 'utf8');
+  await fsp.rename(temporal, destino);
 }

@@ -1,5 +1,5 @@
--- BORRADOR para a2 (DBISAM, Empre001) · facturas.sql · confianza: MEDIA
--- Cómo guarda a2 una factura (verificado en la copia, documentacion/05-hallazgos-a2.md §4.5):
+-- Consulta para a2 (DBISAM, Empre001) · facturas.sql · confianza: MEDIA
+-- Cómo guarda a2 una factura (verificado en la copia, documentacion/04-hallazgos-a2.md §4.5):
 --   f  Scuentasxcobrar con FCC_TIPOTRANSACCION = 1   → la factura fiscal (número, base, IVA, total), en bolívares.
 --   o  SOperacionInv   con FTI_TIPO = 11             → la misma factura en Ventas: número de control y la TASA
 --                                                      del día (FTI_FACTORREFERENCIA). La de la factura fiscal

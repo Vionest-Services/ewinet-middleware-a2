@@ -5,7 +5,7 @@
 -- ⚠ Faltan dos campos OBLIGATORIOS del contrato v1.0:
 --     fecha_inicio        → a2 no la guarda por cargo; la del cliente (FC_FECHAINICIO) está vacía en el 94 %.
 --     precio_mensual_usd  → depende del nivel de precio FCF_PRECIO (0 a 5) y de a2InvCostosPrecios; por confirmar.
---   NO copie este archivo a consultas/ hasta resolverlo (documentacion/05-hallazgos-a2.md §5).
+--   Está en consultas\pendientes\ (no se carga) hasta resolverlo (documentacion/04-hallazgos-a2.md §5).
 -- El estado sale del cliente (FCF_STATUS vale 1 en todas las filas y FCF_VISIBLE no indica si está vigente).
 SELECT
   'CF-' || CAST(f.BASE_AUTOINCREMENT AS VARCHAR(12)) AS numero,

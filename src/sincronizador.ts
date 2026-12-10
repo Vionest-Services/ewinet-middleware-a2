@@ -1,21 +1,24 @@
-import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import type { AlmacenEstado } from './almacenEstado.js';
-import { ErrorApi, idLote, type ClienteApi } from './clienteApi.js';
-import type { Config } from './config.js';
-import { ESPEC, ORDEN_ENTIDADES, type Entidad, type Registro } from './contrato.js';
-import type { Fuente } from './fuentes/tipos.js';
-import type { Logger } from './logger.js';
-import { huella, normalizarRegistro, normalizarRenglon } from './normalizar.js';
-import { aplicarParametros, exigirSoloLectura } from './sqlSoloLectura.js';
+import { randomBytes } from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
+import { escribirAtomico, type AlmacenEstado } from './almacenEstado';
+import { ErrorApi, idLote, type ClienteApi } from './clienteApi';
+import type { Config } from './config';
+import { ESPEC, ORDEN_ENTIDADES, type Entidad, type Registro } from './contrato';
+import type { Fuente } from './fuentes/tipos';
+import type { Logger } from './logger';
+import { huella, normalizarRegistro, normalizarRenglon } from './normalizar';
+import { aplicarParametros, exigirSoloLectura } from './sqlSoloLectura';
+import { ahoraCaracas, restarDias } from './util';
 
-// Ciclo de sincronización (cada INTERVALO_MIN minutos y bajo demanda):
+const fsp = fs.promises;
+
+// Ciclo de sincronización (cada INTERVALO_MIN minutos):
 //   1. Prueba la conexión con la API (si no hay API, ni siquiera se toca la base de a2).
 //   2. Por entidad, en orden de dependencias: lee a2 → normaliza → calcula la huella de
 //      cada registro → compara con lo último entregado → envía SOLO lo que cambió.
 //   3. Confirma en el estado local únicamente lo que la API aceptó.
+//   4. Deja el resumen en estado\resumen.json (para revisar el servicio en la VM).
 // A2 nunca se escribe: solo SELECT (ver sqlSoloLectura.ts).
 
 /** Entidades que crecen sin parar: en los ciclos normales se releen solo desde hoy − VENTANA_DIAS. */
@@ -56,15 +59,6 @@ export interface OpcionesCiclo {
 
 const ahoraIso = () => new Date().toISOString();
 
-/** Fecha y hora de calendario de Caracas (UTC−4, sin cambio de horario). */
-export function ahoraCaracas(base = new Date()) {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(base);
-  const g = (t: string) => p.find((x) => x.type === t)?.value ?? '';
-  return { fecha: `${g('year')}-${g('month')}-${g('day')}`, hora: Number(g('hour')) };
-}
-
-export const restarDias = (fecha: string, dias: number) => new Date(Date.parse(`${fecha}T00:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
-
 export class Sincronizador {
   private enCurso: Promise<ResumenCiclo> | null = null;
   private repetir: OpcionesCiclo | null = null;
@@ -93,8 +87,8 @@ export class Sincronizador {
       return '';
     }
     const archivo = path.resolve(this.c.CONSULTAS_DIR, `${id}.sql`);
-    if (!existsSync(archivo)) return null;
-    const texto = await readFile(archivo, 'utf8');
+    if (!fs.existsSync(archivo)) return null;
+    const texto = await fsp.readFile(archivo, 'utf8');
     exigirSoloLectura(texto, archivo);
     this.sql.set(id, texto);
     return texto;
@@ -157,6 +151,7 @@ export class Sincronizador {
     }
     resumen.fin = ahoraIso();
     log.info({ estado: resumen.estado, entidades: resumen.entidades.map(({ entidad, leidos, cambios, enviados, rechazados, invalidos }) => ({ entidad, leidos, cambios, enviados, rechazados, invalidos })) }, 'Ciclo de sincronización terminado');
+    await this.guardarResumen().catch((e: unknown) => log.warn({ err: e }, 'No se pudo escribir estado\\resumen.json'));
     return resumen;
   }
 
@@ -302,8 +297,14 @@ export class Sincronizador {
 
   private async marcarCompleta() {
     this.ultimaCompleta = ahoraCaracas().fecha;
-    await mkdir(this.c.ESTADO_DIR, { recursive: true });
-    await writeFile(this.archivoMeta(), JSON.stringify({ ultimaCompleta: this.ultimaCompleta }), 'utf8');
+    await escribirAtomico(this.archivoMeta(), JSON.stringify({ ultimaCompleta: this.ultimaCompleta }));
+  }
+
+  /** estado\resumen.json: resultado del último ciclo, para revisar el servicio en la VM («type estado\resumen.json»). */
+  private async guardarResumen() {
+    const proximo = this.detenido ? null : new Date(Date.now() + this.c.INTERVALO_MIN * 60_000).toISOString();
+    const contenido = { ...(await this.instantanea()), enCurso: false, proximoCiclo: proximo };
+    await escribirAtomico(path.join(this.c.ESTADO_DIR, 'resumen.json'), JSON.stringify(contenido, null, 2));
   }
 
   /** ¿Toca la pasada completa del día? Una vez al día, a partir de la hora configurada. */
@@ -315,7 +316,7 @@ export class Sincronizador {
 
   async iniciar(): Promise<void> {
     try {
-      this.ultimaCompleta = (JSON.parse(await readFile(this.archivoMeta(), 'utf8')) as { ultimaCompleta?: string }).ultimaCompleta ?? null;
+      this.ultimaCompleta = (JSON.parse(await fsp.readFile(this.archivoMeta(), 'utf8')) as { ultimaCompleta?: string }).ultimaCompleta ?? null;
     } catch {
       this.ultimaCompleta = null;
     }

@@ -1,8 +1,8 @@
-# 06 · Esquema de las tablas de a2 (Empre001\Data)
+# 05 · Esquema de las tablas de a2 (Empre001\Data)
 
-Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (campos) e `.idx` (nombres de índices) de la copia entregada. No contiene datos. Explicación del método y de los tipos en [05-hallazgos-a2.md](05-hallazgos-a2.md).
+Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (campos) e `.idx` (nombres de índices) de la copia entregada. No contiene datos. Explicación del método y de los tipos en [04-hallazgos-a2.md](04-hallazgos-a2.md).
 
-- Los **nombres** y el **largo** de los textos son exactos. El **nombre del tipo** es una traducción del código interno de DBISAM; confírmelo con `scripts/extraer-esquema.ps1` cuando haya driver ODBC.
+- Los **nombres** y el **largo** de los textos son exactos. El **nombre del tipo** es una traducción del código interno de DBISAM; confírmelo con `scripts/extraer-esquema.ps1` cuando el driver ODBC esté instalado en la VM.
 - `MB` es el tamaño del archivo `.dat` (los textos largos viven aparte, en `.blb`).
 - Los índices listados son los nombres guardados en el `.idx`; los campos que componen cada índice no se pudieron leer de la cabecera.
 

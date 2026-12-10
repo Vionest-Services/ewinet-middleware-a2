@@ -1,7 +1,7 @@
--- BORRADOR para a2 (DBISAM, Empre001) · cobros.sql · confianza: MEDIA (sin referencia ni banco)
+-- Consulta para a2 (DBISAM, Empre001) · cobros.sql · confianza: MEDIA (sin referencia ni banco)
 -- Origen: Scuentasxcobrar con FCC_TIPOTRANSACCION = 4 (abono/pago). Cada pago lleva el mismo cliente y
 -- número que la deuda que cancela (tipo 54); la deuda apunta a la factura fiscal (tipo 1) por
--- FCC_CODIGOUNICO2 (documentacion/05-hallazgos-a2.md §4.6).
+-- FCC_CODIGOUNICO2 (documentacion/04-hallazgos-a2.md §4.6).
 -- Un mismo cliente puede tener 2 o 3 deudas con el mismo número (en la copia, 16 de 1.795 pagos recientes):
 -- se agrupa por pago para que salga UNA fila por cobro, y en esos casos se toma la factura de número menor.
 -- La factura debe ser del mismo cliente que el pago: si no, se envía sin factura (la API rechazaría el cobro).

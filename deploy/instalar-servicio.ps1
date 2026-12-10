@@ -1,60 +1,102 @@
 ﻿<#
-  Instala el middleware de a2 como SERVICIO DE WINDOWS (arranca solo con la máquina y se
-  reinicia si se cae), usando NSSM. Ejecutar en PowerShell COMO ADMINISTRADOR, en la VM.
+  Instala el middleware de a2 como SERVICIO DE WINDOWS con NSSM: arranca solo con la máquina y se levanta
+  si se cae. Ejecutar en PowerShell COMO ADMINISTRADOR, en la VM. Compatible con PowerShell 2.0
+  (Windows Server 2008 R2).
 
-  Uso:   .\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Nssm C:\tools\nssm\win64\nssm.exe
-  Quitar: .\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Nssm C:\tools\nssm\win64\nssm.exe -Quitar
+  Uso (cuenta sin privilegios LocalService; sirve si a2 se lee por a2Server o desde una carpeta de la VM):
+    .\deploy\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Node C:\ewinet\node\node.exe -Nssm C:\ewinet\nssm\win64\nssm.exe
+
+  Con una cuenta propia (obligatorio si los datos de a2 están en una carpeta compartida de OTRO servidor,
+  porque LocalService no entra a recursos de red). Pide la contraseña sin mostrarla:
+    .\deploy\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Node C:\ewinet\node\node.exe -Nssm C:\ewinet\nssm\win64\nssm.exe -Cuenta 'DOMINIO\ewinet-lector'
+
+  Quitar:
+    .\deploy\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Nssm C:\ewinet\nssm\win64\nssm.exe -Quitar
 #>
 param(
-  [Parameter(Mandatory)] [string] $Carpeta,
-  [Parameter(Mandatory)] [string] $Nssm,
+  [Parameter(Mandatory = $true)] [string] $Carpeta,
+  [Parameter(Mandatory = $true)] [string] $Nssm,
+  [string] $Node = '',
+  [string] $Cuenta = '',
   [string] $Servicio = 'Ewinet-MiddlewareA2',
   [switch] $Quitar
 )
 $ErrorActionPreference = 'Stop'
 
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-  throw 'Ejecute PowerShell como Administrador.'
-}
+$yo = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (-not $yo.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Ejecute PowerShell como Administrador.' }
 if (-not (Test-Path $Nssm)) { throw "No encuentro nssm.exe en $Nssm" }
 
 if ($Quitar) {
-  & $Nssm stop $Servicio confirm 2>$null
+  & $Nssm stop $Servicio 2>$null | Out-Null
   & $Nssm remove $Servicio confirm
-  Write-Host "Servicio $Servicio eliminado."
+  Write-Host "Servicio $Servicio eliminado. La carpeta $Carpeta queda intacta."
   return
 }
 
-$node = (Get-Command node -ErrorAction Stop).Source
+if (-not $Node) {
+  $cmd = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $cmd) { throw 'No encuentro node.exe: indique la ruta con -Node C:\ewinet\node\node.exe' }
+  $Node = $cmd.Definition
+}
+if (-not (Test-Path $Node)) { throw "No encuentro node.exe en $Node" }
+$version = (& $Node -v)
+if ($version -notmatch '^v12\.') { Write-Warning "Node $($version): el middleware está probado con Node 12.22.12 (el último que soporta Windows Server 2008 R2)." }
+
 $entrada = Join-Path $Carpeta 'dist\index.js'
-if (-not (Test-Path $entrada)) { throw "Falta $entrada. Ejecute primero: npm run build" }
-if (-not (Test-Path (Join-Path $Carpeta '.env'))) { throw "Falta $Carpeta\.env (copie .env.example y complételo)" }
+$archivoEnv = Join-Path $Carpeta '.env'
+if (-not (Test-Path $entrada)) { throw "Falta $($entrada): copie el paquete completo (carpeta dist incluida)." }
+if (-not (Test-Path $archivoEnv)) { throw "Falta $archivoEnv (copie .env.example como .env y complételo)." }
 
-New-Item -ItemType Directory -Force -Path (Join-Path $Carpeta 'logs'), (Join-Path $Carpeta 'estado') | Out-Null
+foreach ($d in @('logs', 'estado')) {
+  $p = Join-Path $Carpeta $d
+  if (-not (Test-Path $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
+}
 
-& $Nssm install $Servicio $node $entrada
+& $Nssm install $Servicio $Node $entrada
 & $Nssm set $Servicio AppDirectory $Carpeta
-& $Nssm set $Servicio DisplayName 'E-Winet · Middleware de a2 (solo lectura)'
-& $Nssm set $Servicio Description 'Lee la base de datos de a2Softway, detecta cambios y los envía a la API de E-Winet.'
-& $Nssm set $Servicio Start SERVICE_DELAYED_AUTO_START    # espera a que arranque el motor de base de datos
+& $Nssm set $Servicio DisplayName 'E-Winet - Middleware de a2 (solo lectura)'
+& $Nssm set $Servicio Description 'Lee la base de datos de a2Softway (solo lectura) y envia los cambios a la API de E-Winet.'
+& $Nssm set $Servicio Start SERVICE_DELAYED_AUTO_START     # arranca después de los servicios de red y de a2Server
 & $Nssm set $Servicio AppStdout (Join-Path $Carpeta 'logs\servicio.log')
 & $Nssm set $Servicio AppStderr (Join-Path $Carpeta 'logs\servicio-error.log')
 & $Nssm set $Servicio AppRotateFiles 1
 & $Nssm set $Servicio AppRotateOnline 1
-& $Nssm set $Servicio AppRotateBytes 20971520              # rota a los 20 MB
-& $Nssm set $Servicio AppExit Default Restart              # si el proceso muere, se levanta
+& $Nssm set $Servicio AppRotateBytes 20971520               # rota a los 20 MB
+& $Nssm set $Servicio AppExit Default Restart               # si el proceso muere, se levanta
 & $Nssm set $Servicio AppRestartDelay 5000
 & $Nssm set $Servicio AppThrottle 10000
-& $Nssm set $Servicio AppStopMethodConsole 20000           # SIGINT: deja terminar el lote en vuelo (hasta 20 s)
-& $Nssm set $Servicio AppEnvironmentExtra 'NODE_OPTIONS=--max-old-space-size=2048'
+& $Nssm set $Servicio AppStopMethodConsole 20000            # Ctrl+C: deja terminar el lote en vuelo (hasta 20 s)
+& $Nssm set $Servicio AppEnvironmentExtra 'NODE_OPTIONS=--max-old-space-size=1536'
 
-# Cuenta sin privilegios: el servicio no necesita ser administrador ni SYSTEM.
-# Si el motor usa autenticación integrada de Windows, cambie por la cuenta que tenga acceso.
-& $Nssm set $Servicio ObjectName 'NT AUTHORITY\LocalService'
-icacls $Carpeta /grant 'NT AUTHORITY\LocalService:(OI)(CI)M' /T | Out-Null   # modificar: logs y estado
-icacls (Join-Path $Carpeta '.env') /inheritance:r /grant:r 'NT AUTHORITY\LocalService:R' 'BUILTIN\Administrators:F' | Out-Null  # el .env solo lo leen ese servicio y los administradores
+# Cuenta del servicio: nunca administrador ni SYSTEM.
+# Para icacls se usan los SID (*S-1-5-19 = LocalService, *S-1-5-32-544 = Administradores): los nombres
+# cambian con el idioma de Windows («Administradores» en español).
+if ($Cuenta) {
+  $segura = Read-Host "Contraseña de $Cuenta" -AsSecureString
+  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($segura)
+  try {
+    & $Nssm set $Servicio ObjectName $Cuenta ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr))
+  } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+  if ($LASTEXITCODE -ne 0) { throw "NSSM no aceptó la cuenta $Cuenta (revise usuario y contraseña)." }
+  $quien = $Cuenta
+} else {
+  & $Nssm set $Servicio ObjectName 'NT AUTHORITY\LocalService'
+  $quien = '*S-1-5-19'
+}
+
+function Permiso([string] $ruta, [string[]] $argumentos) {
+  & icacls $ruta $argumentos | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "icacls falló sobre $ruta (código $LASTEXITCODE)." }
+}
+# Permisos: la cuenta modifica solo logs\ y estado\, lee el resto; el .env solo lo leen ella y los administradores.
+Permiso $Carpeta @('/grant', "${quien}:(OI)(CI)RX", '/T')
+Permiso (Join-Path $Carpeta 'logs') @('/grant', "${quien}:(OI)(CI)M", '/T')
+Permiso (Join-Path $Carpeta 'estado') @('/grant', "${quien}:(OI)(CI)M", '/T')
+Permiso $archivoEnv @('/inheritance:r', '/grant:r', "${quien}:R", '*S-1-5-32-544:F')
 
 & $Nssm start $Servicio
-Start-Sleep 5
+Start-Sleep -Seconds 5
 & $Nssm status $Servicio
-Write-Host "`nListo. Registro: $Carpeta\logs\servicio.log"
+Write-Host ''
+Write-Host "Listo. Registro: $Carpeta\logs\servicio.log   Resumen del último ciclo: $Carpeta\estado\resumen.json"
