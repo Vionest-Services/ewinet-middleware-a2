@@ -33,4 +33,5 @@ docker run --rm -v "${PWD}\paquete:/app/paquete" ewinet-middleware-a2-pruebas np
 
 El primero compila (falla si algo no es compatible con Node 12), el segundo corre las pruebas, el tercero las
 corre también contra una copia de los datos de a2 (montada de solo lectura; solo compara cantidades) y el cuarto
-deja en `paquete\` lo que se copia a la VM.
+deja en `paquete\` lo que se copia a la VM. Si la ruta de la copia está mal escrita, Docker no avisa: crea una
+carpeta vacía con ese nombre y monta esa. Compruébela antes con `Test-Path "<copia de a2>\Empre001\Data\Scuentasxcobrar.dat"`.

@@ -69,8 +69,18 @@ docker run --rm -v "${PWD}\paquete:/app/paquete" ewinet-middleware-a2-pruebas np
 copia se monta de solo lectura y la prueba solo compara cantidades:
 
 ```powershell
-docker run --rm -v "<copia de a2>\Empre001\Data:/a2:ro" -e A2_COPIA_DIR=/a2 ewinet-middleware-a2-pruebas
+$copia = "C:\ruta\de\la\copia\a2Softway\Empre001\Data"
+Test-Path "$copia\Scuentasxcobrar.dat"
+docker run --rm -v "${copia}:/a2:ro" -e A2_COPIA_DIR=/a2 ewinet-middleware-a2-pruebas
 ```
+
+- En `$copia` ponga la carpeta que tiene `Scuentasxcobrar.dat`. Cópiela de la barra de direcciones del Explorador
+  en vez de escribirla, y entre comillas (la ruta puede tener espacios).
+- `Test-Path` debe decir `True` antes de seguir. Si la ruta tiene un error (por ejemplo, `Empres001` en vez de
+  `Empre001`), Docker no avisa: crea en su PC una carpeta vacía con ese nombre y monta esa. La prueba lo detecta y
+  dice «no tiene los datos de a2»; la carpeta vacía que quedó se puede borrar.
+- Resultado esperado: todas las pruebas en `passing`, incluidas las cuatro de «copia real de a2», y una línea con las
+  cantidades leídas por consulta.
 
 ### Paso 3 · Conseguir el JWT
 

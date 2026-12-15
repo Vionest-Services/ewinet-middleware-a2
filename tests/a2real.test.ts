@@ -1,4 +1,5 @@
 import * as assert from 'assert';
+import * as fs from 'fs';
 import { ORDEN_ENTIDADES } from '../src/contrato';
 import { CONSULTAS, TABLAS, type IdConsulta, type LeerTabla } from '../src/fuentes/consultasA2';
 import { estructura, leerTabla } from '../src/fuentes/dbisam';
@@ -13,6 +14,18 @@ const COPIA = process.env.A2_COPIA_DIR;
   this.timeout(180_000);
   const dir = COPIA!;
   const leer: LeerTabla = (tabla, columnas, filtro) => leerTabla(dir, tabla, columnas, { filtro });
+
+  before(() => {
+    // Si la ruta de «docker run -v» no existe, Docker crea en la PC una carpeta VACÍA con ese nombre y monta esa:
+    // se avisa una vez y con la causa, en lugar de cuatro «No existe la tabla».
+    const archivos = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+    if (!archivos.some((f) => f.toLowerCase() === 'scuentasxcobrar.dat')) {
+      throw new Error(
+        `${dir} no tiene los datos de a2: falta Scuentasxcobrar.dat (hay ${archivos.length} archivos). ` +
+          'Revise la ruta de docker run -v: si no existe, Docker crea una carpeta vacía con ese nombre y monta esa.',
+      );
+    }
+  });
 
   it('la cabecera dice los mismos registros que se leen', async () => {
     for (const t of ['Szonas', 'Sclientes', 'Scuentasxcobrar', 'SOperacionInv', 'SDetalleVenta', 'Sinventario', 'Smoneda']) {
