@@ -7,7 +7,7 @@ datos de a2 (nunca escribe), detecta qué cambió y **lo envía** a la API de E-
 ```
  ┌─────────────── VM Windows Server 2008 R2 ───────────────┐            ┌──────── VPS E-Winet ────────┐
  │                                                         │            │                             │
- │  a2 (DBISAM)  ──ODBC, solo lectura──▶  Middleware       │  HTTPS 443 │  apicobranza.ewinet.com     │
+ │  a2 (DBISAM)  ──lee los archivos────▶  Middleware       │  HTTPS 443 │  apicobranza.ewinet.com     │
  │  Empre001\Data                         (Node 12)  ──────┼──── JWT ──▶│  /api/v1/middleware/a2/...  │
  │                                        · cada 10 min    │  POST lotes│  (valida el JWT, importa,   │
  │                                        · solo lo nuevo  │            │   concilia pagos)           │
@@ -25,7 +25,7 @@ middleware los lleva a la plataforma sin intervención manual y sin tocar a2:
 | Problema | Cómo lo resuelve |
 |---|---|
 | Los datos de a2 no llegan solos a la plataforma | Los lee y los envía en el formato exacto del contrato de la API (versión 1.0) |
-| a2 no se puede modificar ni frenar | Solo lectura en tres capas (ver [01](01-metodo-de-extraccion.md) §6), un lector a la vez, ventana de fechas |
+| a2 no se puede modificar ni frenar | Solo lectura y sin candados (ver [01](01-metodo-de-extraccion.md) §6), una tabla a la vez |
 | Enviar todo cada vez sería lento | Cada 10 minutos compara una huella SHA-256 por registro con lo último entregado y envía **solo lo distinto** |
 | La VM solo admite Node 12 | Sin dependencias de ejecución: solo Node 12.22.12 y los módulos que trae Node. Nada que compilar ni instalar con npm en la VM |
 
@@ -37,22 +37,23 @@ no nombres ni montos.
 
 ### 2.1 Entidades
 
-Cada entidad se lee con **una consulta `SELECT`** en `consultas\<entidad>.sql`, cuyas columnas se llaman como los
-campos del contrato. Se envían en este orden (lo que otras referencian va primero):
+Cada entidad se lee con **una consulta** de `src\fuentes\consultasA2.ts`: cruza las tablas de a2 con el lector
+propio de DBISAM ([01](01-metodo-de-extraccion.md) §4) y devuelve columnas con los nombres de los campos del
+contrato. Se envían en este orden (lo que otras referencian va primero):
 `zonas → planes → clientes → contratos → facturas → cobros → tasas`. `facturas_renglones` se une a su factura antes
 de enviarla.
 
 | Consulta | Estado | Origen en a2 ([04](04-hallazgos-a2.md)) |
 |---|---|---|
-| `zonas.sql` | Activa | `Szonas` |
-| `clientes.sql` | Activa | `Sclientes` |
-| `facturas.sql` + `facturas_renglones.sql` | Activas | `Scuentasxcobrar`, `SOperacionInv`, `SDetalleVenta` |
-| `cobros.sql` | Activa | `Scuentasxcobrar` (pagos ligados a su factura) |
-| `pendientes\planes.sql`, `pendientes\contratos.sql` | **No se cargan** | a2 no guarda campos obligatorios del contrato ([04](04-hallazgos-a2.md) §5) |
-| `pendientes\tasas.sql` | **No se carga** | Falta decidir si la tasa de a2 debe reemplazar a la del BCV en la API |
+| `zonas` | Activa | `Szonas` |
+| `clientes` | Activa | `Sclientes` |
+| `facturas` + `facturas_renglones` | Activas | `Scuentasxcobrar`, `SOperacionInv`, `SDetalleVenta` |
+| `cobros` | Activa | `Scuentasxcobrar` (pagos ligados a su factura) |
+| `planes`, `contratos` | **No se cargan** | a2 no guarda campos obligatorios del contrato ([04](04-hallazgos-a2.md) §5) |
+| `tasas` | **No se carga** | Falta decidir si la tasa de a2 debe reemplazar a la del BCV en la API |
 
-Una entidad sin archivo en `consultas\` no se sincroniza (el servicio lo avisa al arrancar). Para activar una
-pendiente se mueve a `consultas\` y se reinicia el servicio.
+La variable `ENTIDADES` dice cuáles se sincronizan (por defecto `zonas,clientes,facturas,cobros`). Para activar una
+pendiente se agrega a `ENTIDADES` y se reinicia el servicio.
 
 | Entidad | Campos obligatorios (`*`) y los más importantes |
 |---|---|
@@ -76,7 +77,7 @@ Antes de enviar, cada fila pasa por `src/normalizar.ts`:
 | Textos | Se recortan; vacío → se omite; más largo que el máximo → registro inválido |
 | Fechas | `AAAA-MM-DD` (acepta `DD/MM/AAAA`). La fecha vacía de a2 (`1899-12-30`) cuenta como ausente. Una fecha con hora cae en el día de Caracas |
 | Marcas de tiempo | ISO 8601 en UTC; una marca sin zona se toma como hora de Caracas |
-| Montos | Texto con punto y 2 decimales (`"51.72"`); acepta coma decimal y la notación científica que a veces devuelve ODBC (`1.1E-13` → `"0.00"`); tasas con 8 decimales, cantidades con 3 |
+| Montos | Texto con punto y 2 decimales (`"51.72"`); acepta coma decimal y la notación científica de un residuo de punto flotante (`1.1E-13` → `"0.00"`); tasas con 8 decimales, cantidades con 3 |
 | Booleanos | `1/0`, `S/N`, `SI/NO`, `true/false` |
 | Estados | En mayúsculas y dentro de los permitidos |
 | Columnas extra | Se descartan |
@@ -116,22 +117,20 @@ Plantilla comentada: `.env.example`. El servicio lee el `.env` de su carpeta.
 |---|---|---|
 | `EWINET_API_URL` | URL de la API (en producción, `https`) | `https://apicobranza.ewinet.com` |
 | `EWINET_JWT` | JWT de ingesta | obligatorio en producción |
-| `A2_DB_MOTOR` | `odbc` (a2) o `json` (archivos de prueba) | obligatorio |
-| `A2_ODBC_CONEXION` | `DSN=a2lectura` o la cadena del driver DBISAM ([01](01-metodo-de-extraccion.md) §5) | obligatorio con `odbc` |
-| `A2_ODBC_SQL_PRUEBA` | Consulta de la prueba de conexión | `SELECT COUNT(*) AS n FROM Szonas` |
-| `A2_ODBC_POWERSHELL` | PowerShell que ejecuta el lector | el de 32 bits (`SysWOW64`) |
-| `A2_DB_TIMEOUT_MS` | Tiempo máximo de una consulta | `120000` |
+| `A2_DB_MOTOR` | `dbisam` (a2) o `json` (archivos de prueba) | obligatorio |
+| `A2_DATOS_DIR` | Carpeta de datos de a2, la que tiene `Scuentasxcobrar.dat` (ruta local o `\\servidor\recurso\…\Data`) | obligatorio con `dbisam` |
+| `ENTIDADES` | Entidades que se sincronizan, separadas por comas | `zonas,clientes,facturas,cobros` |
 | `INTERVALO_MIN` | Minutos entre ciclos | `10` |
 | `SINCRONIZAR_AL_INICIAR` | Hacer un ciclo apenas arranca | `true` |
 | `LOTE_REGISTROS` / `LOTE_MAX_MB` | Tamaño máximo de cada envío (la API acepta 5.000 / 5 MB) | `1000` / `4` |
 | `VENTANA_DIAS` | Facturas y cobros se releen desde hoy − N días | `90` |
 | `REENVIO_COMPLETO_HORA` | Hora de Caracas de la pasada completa (−1 la desactiva) | `3` |
 | `EWINET_API_TIMEOUT_MS` / `EWINET_API_REINTENTOS` | Espera por petición y reintentos por lote | `60000` / `6` |
-| `CONSULTAS_DIR` / `ESTADO_DIR` | Carpetas de consultas y de estado | `./consultas` / `./estado` |
+| `ESTADO_DIR` | Carpeta del estado (lo ya entregado y el resumen) | `./estado` |
 | `LOG_LEVEL` | `info` en producción (`debug` para diagnosticar) | `info` |
 
 El servicio **no arranca** (y dice qué falta) si una variable es inválida, si la API no es `https` en producción,
-si falta el JWT o si una consulta no es un `SELECT`.
+si falta el JWT, si falta `A2_DATOS_DIR` o si `ENTIDADES` nombra una entidad que no existe.
 
 ### 3.3 Comandos
 
@@ -141,6 +140,8 @@ En la VM (no hay npm; se usa el `node.exe` de Node 12):
 cd C:\ewinet\middleware-a2
 REM Prueba a2, las consultas y el JWT. NO envía datos
 C:\ewinet\node\node.exe dist\diagnostico.js
+REM Estructura de las tablas de a2 (campos y tipos, sin datos), para compararla con documentacion\05
+C:\ewinet\node\node.exe dist\esquema.js > C:\ewinet\esquema-a2.md
 REM El servicio en primer plano (en producción lo arranca NSSM; se detiene con Ctrl+C)
 C:\ewinet\node\node.exe dist\index.js
 REM Resultado del último ciclo
@@ -152,6 +153,7 @@ En la PC de desarrollo, **todo con Docker** (Node 12.22.12, la misma versión de
 ```powershell
 docker build -t ewinet-middleware-a2-pruebas .                                                   # compila (falla si algo no es compatible con Node 12)
 docker run --rm ewinet-middleware-a2-pruebas                                                     # pruebas automáticas
+docker run --rm -v "<copia>\Data:/a2:ro" -e A2_COPIA_DIR=/a2 ewinet-middleware-a2-pruebas             # además, contra una copia de a2 (solo lectura; solo compara cantidades)
 docker run --rm -v "${PWD}\paquete:/app/paquete" ewinet-middleware-a2-pruebas npm run paquete    # arma .\paquete para copiar a la VM
 ```
 
@@ -164,7 +166,7 @@ los nombres de columna del contrato).
 
 1. **Prueba la API** (`GET …/middleware/a2/estado`). Si responde 401/403 (JWT vencido o revocado) o no responde, el
    ciclo termina **sin leer a2**.
-2. Por cada entidad, en orden: **lee** (`SELECT`) → **normaliza** → calcula la **huella** de cada registro → la
+2. Por cada entidad, en orden: **lee** las tablas de a2 → **normaliza** → calcula la **huella** de cada registro → la
    **compara** con la última entregada (`estado\<entidad>.json`).
 3. Lo nuevo o cambiado se agrupa en **lotes** (hasta 1.000 registros o 4 MB) y se envía de a uno.
 4. Solo se **confirma en el estado lo que la API aceptó**; un lote fallido se reintenta en el ciclo siguiente.
@@ -211,9 +213,9 @@ variable de entorno `NODE_EXTRA_CA_CERTS`.
 | De quién | Qué | Si falta |
 |---|---|---|
 | **API de E-Winet** | El JWT de ingesta; respuesta `200` en `GET /api/v1/middleware/a2/estado`; respuestas a cada lote | Sin JWT válido no envía nada. Sin API, reintenta y no lee a2 |
-| **a2 / la VM** | Driver ODBC de DBISAM 4 (32 bits) y el DSN de solo lectura ([01](01-metodo-de-extraccion.md) §4–5); en modo Remoto, a2Server corriendo y un usuario | Sin conexión, el ciclo falla y se reintenta a los 10 minutos |
-| **Windows** | Reloj correcto (los JWT dependen de la hora), salida a `apicobranza.ewinet.com:443`, PowerShell de 32 bits, permiso del servicio sobre `logs\` y `estado\` | Reloj desfasado: la API rechaza el JWT como vencido o aún no válido |
-| **a2Softway** | Aviso de cambios en las tablas al actualizar a2 | Una consulta falla: `diagnostico.js` lo muestra |
+| **a2 / la VM** | La ruta de la carpeta de datos y permiso de **lectura** sobre ella para la cuenta del servicio ([01](01-metodo-de-extraccion.md) §5) | La entidad falla («No existe la tabla» o un error de permiso) y se reintenta a los 10 minutos |
+| **Windows** | Reloj correcto (los JWT dependen de la hora), salida a `apicobranza.ewinet.com:443`, permiso del servicio sobre `logs\` y `estado\` | Reloj desfasado: la API rechaza el JWT como vencido o aún no válido |
+| **a2Softway** | Aviso de cambios en las tablas al actualizar a2 | El lector avisa si falta un campo o cambió el formato; `diagnostico.js` lo muestra |
 
 ## 6. Operación
 
@@ -227,12 +229,12 @@ variable de entorno `NODE_EXTRA_CA_CERTS`.
 
 **Limitaciones conocidas:**
 
-- Las consultas se escribieron sobre una **copia** de los datos y se validaron con ella, pero todavía no se han
-  ejecutado con el driver ODBC de DBISAM. La prueba real es `diagnostico.js` en la VM.
-- El lector ODBC se probó con el driver de texto de Windows (32 bits): acentos, comillas, decimales, fechas y
-  errores. Los scripts de PowerShell se revisaron para PowerShell 2.0, pero no se ejecutaron en un Windows Server
-  2008 R2 real.
+- El lector y las consultas se probaron contra una **copia** de los datos de a2, que está quieta. Falta verlos con
+  a2 en uso: que la verificación de la cabecera detecte cada escritura ([01](01-metodo-de-extraccion.md) §4). La
+  prueba real es `diagnostico.js` en la VM.
+- Los scripts de PowerShell se revisaron para PowerShell 2.0, pero no se ejecutaron en un Windows Server 2008 R2
+  real.
 - Una factura que cambia **fuera de la ventana** de 90 días y ya está saldada se corrige en la pasada diaria, no en
   10 minutos.
-- Cada consulta se carga completa en memoria (decenas de miles de filas sin problema; el servicio limita Node a
-  1,5 GB).
+- Cada consulta se carga completa en memoria (en la copia, 150 MB en el pico; el servicio limita Node a 1,5 GB).
+  El lector recorre las tablas completas en cada ciclo: unos 13 segundos en la copia ([01](01-metodo-de-extraccion.md) §6).

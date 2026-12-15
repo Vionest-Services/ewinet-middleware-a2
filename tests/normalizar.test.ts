@@ -63,7 +63,7 @@ describe('normalización de filas de a2', () => {
     assert.strictEqual(normalizarRegistro('FACTURAS', { ...base, total_usd: 11.6, saldo_usd: 11.6 }).ok, true);
   });
 
-  it('un monto en notación científica (residuo de punto flotante del lector ODBC) se acepta y se redondea', () => {
+  it('un monto en notación científica (residuo de punto flotante) se acepta y se redondea', () => {
     const base = { numero: 'F', cliente_codigo: 'A', fecha_emision: '2026-01-01', fecha_vencimiento: '2026-01-10', base_imponible_usd: 10, iva_usd: 1.6, total_usd: 11.6 };
     const r = normalizarRegistro('FACTURAS', { ...base, saldo_usd: '1.13686837721616E-13' });
     assert.strictEqual(r.ok && r.registro.saldo_usd, '0.00');
@@ -75,7 +75,7 @@ describe('normalización de filas de a2', () => {
   });
 
   it('la fecha vacía de a2 (1899-12-30) se trata como ausente, no como fecha real', () => {
-    // Opcional: se omite. Como texto (lector ODBC) y como Date.
+    // Opcional: se omite. Como texto (lector DBISAM) y como Date.
     const cli = { codigo: 'EW-1', documento: 'V-1', nombre: 'X', estado: 'ACTIVO', actualizado_en: '1899-12-30' };
     const r1 = normalizarRegistro('CLIENTES', { ...cli, fecha_alta: '1899-12-30' });
     assert.deepStrictEqual(r1, { ok: true, registro: { codigo: 'EW-1', documento: 'V-1', nombre: 'X', estado: 'ACTIVO' } });

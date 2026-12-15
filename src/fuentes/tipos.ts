@@ -3,15 +3,21 @@ export type Fila = Record<string, unknown>;
 export interface Consulta {
   /** Nombre de la consulta: "zonas", "facturas", "facturas_renglones"… */
   id: string;
-  /** SQL ya validado como solo lectura y con :desde sustituido. */
-  sql: string;
+  /** Facturas, renglones y cobros: solo desde esta fecha (AAAA-MM-DD). */
+  desde: string;
 }
 
-/** Lectura de la base de datos de a2. Ninguna implementación escribe: solo ejecuta SELECT. */
+export interface TablaRevisada {
+  tabla: string;
+  registros: number;
+  megabytes: number;
+}
+
+/** Lectura de los datos de a2. Ninguna implementación escribe. */
 export interface Fuente {
   readonly motor: string;
   leer(consulta: Consulta): Promise<Fila[]>;
-  /** Prueba de conexión (una consulta trivial). */
-  probar(): Promise<void>;
+  /** Comprueba que se pueden abrir las tablas que usan estas consultas. */
+  probar(ids: readonly string[]): Promise<TablaRevisada[]>;
   cerrar(): Promise<void>;
 }

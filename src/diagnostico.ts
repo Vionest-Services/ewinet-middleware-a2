@@ -1,52 +1,47 @@
 // En la VM: node dist\diagnostico.js (en desarrollo: npm run diagnostico) — comprueba, SIN enviar nada, que todo está listo:
-//   1) configuración   2) conexión de SOLO LECTURA a a2   3) cada consulta (filas y registros válidos)
+//   1) configuración   2) acceso de SOLO LECTURA a las tablas de a2   3) cada consulta (filas y registros válidos)
 //   4) JWT contra la API (GET /estado)
-import * as fs from 'fs';
-import * as path from 'path';
 import { ClienteApi } from './clienteApi';
-import { leerConfig } from './config';
+import { ENTIDADES_POSIBLES, leerConfig } from './config';
 import { ESPEC, ORDEN_ENTIDADES } from './contrato';
 import { crearFuente } from './fuentes/controladores';
 import { crearLogger } from './logger';
 import { normalizarRegistro } from './normalizar';
-import { aplicarParametros, exigirSoloLectura } from './sqlSoloLectura';
 import { ahoraCaracas, restarDias } from './util';
 
 const ok = (m: string) => console.log(`  [OK]    ${m}`);
 const mal = (m: string) => console.log(`  [FALLA] ${m}`);
+const nada = (m: string) => console.log(`  [--]    ${m}`);
+const texto = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 async function main() {
   console.log(`\n1) Configuración (Node ${process.version})`);
   const c = leerConfig();
-  ok(`motor ${c.A2_DB_MOTOR} · API ${c.EWINET_API_URL} · intervalo ${c.INTERVALO_MIN} min`);
+  ok(`motor ${c.A2_DB_MOTOR}${c.A2_DATOS_DIR ? ` · datos ${c.A2_DATOS_DIR}` : ''} · API ${c.EWINET_API_URL} · intervalo ${c.INTERVALO_MIN} min`);
+  ok(`entidades: ${c.ENTIDADES.join(', ')}`);
 
-  console.log('\n2) Conexión a la base de datos de a2 (solo lectura)');
+  const ids: string[] = [...c.ENTIDADES];
+  if (c.ENTIDADES.includes('facturas')) ids.push('facturas_renglones');
+
+  console.log('\n2) Tablas de a2 (solo lectura)');
   const fuente = crearFuente(c);
   try {
-    await fuente.probar();
-    ok('conexión establecida');
+    const tablas = await fuente.probar(ids);
+    for (const t of tablas) ok(`${t.tabla}: ${t.registros} registros · ${t.megabytes} MB`);
+    if (!tablas.length) ok('sin tablas que revisar (motor de prueba)');
   } catch (e) {
-    mal(`no se pudo conectar: ${e instanceof Error ? e.message : String(e)}`);
+    mal(texto(e));
     process.exitCode = 1;
     return;
   }
 
   console.log('\n3) Consultas (últimos 7 días para facturas y cobros)');
   const desde = restarDias(ahoraCaracas().fecha, 7);
-  for (const id of [...ORDEN_ENTIDADES.map((e) => e.toLowerCase()), 'facturas_renglones']) {
+  for (const id of ENTIDADES_POSIBLES.filter((x) => !ids.includes(x))) nada(`${id}: no está en ENTIDADES (no se sincroniza)`);
+  for (const id of ids) {
     try {
-      let sql = '';
-      if (c.A2_DB_MOTOR !== 'json') {
-        const archivo = path.resolve(c.CONSULTAS_DIR, `${id}.sql`);
-        if (!fs.existsSync(archivo)) {
-          console.log(`  [--]    ${id}: sin consultas\\${id}.sql (esta entidad no se sincroniza)`);
-          continue;
-        }
-        sql = fs.readFileSync(archivo, 'utf8');
-        exigirSoloLectura(sql, `${id}.sql`);
-      }
       const t0 = Date.now();
-      const filas = await fuente.leer({ id, sql: aplicarParametros(sql, desde) });
+      const filas = await fuente.leer({ id, desde });
       const seg = ((Date.now() - t0) / 1000).toFixed(1);
       const entidad = ORDEN_ENTIDADES.find((e) => e.toLowerCase() === id);
       if (!entidad) {
@@ -63,7 +58,7 @@ async function main() {
         if (faltan.length) mal(`${id}: la consulta no devuelve las columnas obligatorias: ${faltan.join(', ')}`);
       }
     } catch (e) {
-      mal(`${id}: ${e instanceof Error ? e.message : String(e)}`);
+      mal(`${id}: ${texto(e)}`);
       process.exitCode = 1;
     }
   }
@@ -74,13 +69,13 @@ async function main() {
     const d = await new ClienteApi(c, crearLogger('silent')).estado();
     ok(`JWT aceptado · lote máximo ${d.loteMaximo?.registros ?? '?'} registros / ${d.loteMaximo?.megabytes ?? '?'} MB`);
   } catch (e) {
-    mal(e instanceof Error ? e.message : String(e));
+    mal(texto(e));
     process.exitCode = 1;
   }
   console.log('');
 }
 
 main().catch((e) => {
-  console.error(e instanceof Error ? e.message : e);
+  console.error(texto(e));
   process.exit(1);
 });

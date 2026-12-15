@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import { ESPEC, ESPEC_RENGLON, type Campo, type Entidad, type Registro } from './contrato';
 import { base64Url, diaCaracas } from './util';
 
-// Convierte una fila cruda de la base de datos de a2 (texto del lector ODBC, o tipos de JSON)
+// Convierte una fila cruda de a2 (valores del lector DBISAM: texto, número, lógico o nulo; o tipos de JSON)
 // en el JSON del contrato. Cada campo se normaliza según su tipo; lo que no calza se
 // descarta con un motivo claro.
 
@@ -79,8 +79,8 @@ function convertir(nombre: string, valor: unknown, c: Campo): { ok: true; v: unk
       const dec = c.tipo === 'monto' ? 2 : c.tipo === 'monto3' ? 3 : 8;
       let s = typeof valor === 'number' ? String(valor) : String(valor).trim();
       if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.'); // decimal con coma
-      // Admite notación científica: el lector ODBC escribe los double con Convert.ToString, y un residuo de
-      // punto flotante (un saldo en cero tras restas) sale como 1.13686837721616E-13.
+      // Admite notación científica: un residuo de punto flotante (un saldo en cero tras restas) sale como
+      // 1.13686837721616e-13 al pasarlo a texto.
       if (!/^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(s)) return mal(`monto inválido "${String(valor)}"`);
       const n = Number(s);
       if (!Number.isFinite(n) || Math.abs(n) >= 1e14) return mal(`monto inválido "${String(valor)}"`);

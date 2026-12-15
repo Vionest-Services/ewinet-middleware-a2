@@ -3,7 +3,7 @@
   si se cae. Ejecutar en PowerShell COMO ADMINISTRADOR, en la VM. Compatible con PowerShell 2.0
   (Windows Server 2008 R2).
 
-  Uso (cuenta sin privilegios LocalService; sirve si a2 se lee por a2Server o desde una carpeta de la VM):
+  Uso (cuenta sin privilegios LocalService; sirve si la carpeta de datos de a2 está en un disco de esta VM):
     .\deploy\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Node C:\ewinet\node\node.exe -Nssm C:\ewinet\nssm\win64\nssm.exe
 
   Con una cuenta propia (obligatorio si los datos de a2 están en una carpeta compartida de OTRO servidor,
@@ -47,6 +47,16 @@ $entrada = Join-Path $Carpeta 'dist\index.js'
 $archivoEnv = Join-Path $Carpeta '.env'
 if (-not (Test-Path $entrada)) { throw "Falta $($entrada): copie el paquete completo (carpeta dist incluida)." }
 if (-not (Test-Path $archivoEnv)) { throw "Falta $archivoEnv (copie .env.example como .env y complételo)." }
+
+# Carpeta de datos de a2 (A2_DATOS_DIR del .env): solo se revisa, no se cambia nada en ella.
+$lineaDatos = Get-Content $archivoEnv | Where-Object { $_ -match '^\s*A2_DATOS_DIR\s*=' } | Select-Object -First 1
+$datos = ''
+if ($lineaDatos) { $datos = ($lineaDatos -replace '^\s*A2_DATOS_DIR\s*=\s*', '' -replace '\s+#.*$', '').Trim().Trim('"') }
+if (-not $datos) { Write-Warning 'El .env no tiene A2_DATOS_DIR: el servicio no arrancará hasta indicar la carpeta de datos de a2.' }
+elseif (-not (Test-Path -LiteralPath (Join-Path $datos 'Scuentasxcobrar.dat'))) { Write-Warning "No encuentro Scuentasxcobrar.dat en $($datos): revise A2_DATOS_DIR." }
+if ($datos.StartsWith('\\') -and -not $Cuenta) {
+  Write-Warning "Los datos de a2 están en otro servidor ($datos) y LocalService no entra a carpetas de la red. Use -Cuenta con una cuenta que pueda leer ese recurso."
+}
 
 foreach ($d in @('logs', 'estado')) {
   $p = Join-Path $Carpeta $d

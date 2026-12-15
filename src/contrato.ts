@@ -86,7 +86,7 @@ export const ESPEC: Record<Entidad, EspecEntidad> = {
   },
 };
 
-/** Renglones de una factura (consulta aparte: facturas_renglones.sql). */
+/** Renglones de una factura (consulta aparte: facturas_renglones, en fuentes/consultasA2.ts). */
 export const ESPEC_RENGLON: Record<string, Campo> = {
   factura_numero: t(30, true),
   linea: { tipo: 'entero', req: true },

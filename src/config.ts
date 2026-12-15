@@ -5,7 +5,13 @@ import type { NivelLog } from './logger';
 // Configuración por variables de entorno (o el archivo .env de la carpeta del servicio).
 // Se valida todo al arrancar: un valor inválido detiene el servicio con un mensaje claro.
 
-export type Motor = 'odbc' | 'json';
+export type Motor = 'dbisam' | 'json';
+
+/** Entidades que se pueden sincronizar (facturas incluye sus renglones). */
+export const ENTIDADES_POSIBLES = ['zonas', 'planes', 'clientes', 'contratos', 'facturas', 'cobros', 'tasas'] as const;
+export type IdEntidad = (typeof ENTIDADES_POSIBLES)[number];
+/** planes, contratos y tasas esperan una decisión (documentacion/04-hallazgos-a2.md §5). */
+const ENTIDADES_POR_DEFECTO = 'zonas,clientes,facturas,cobros';
 
 export interface Config {
   NODE_ENV: 'production' | 'development' | 'test';
@@ -18,21 +24,17 @@ export interface Config {
   EWINET_API_TIMEOUT_MS: number;
   EWINET_API_REINTENTOS: number;
 
-  // --- Base de datos de a2 (solo lectura)
-  /** odbc = DBISAM por ODBC (la base real); json = archivos de prueba. */
+  // --- Datos de a2 (solo lectura)
+  /** dbisam = los archivos de a2 (la base real); json = archivos de prueba. */
   A2_DB_MOTOR: Motor;
-  /** Cadena de conexión ODBC: «DSN=a2lectura» o «Driver={DBISAM 4 ODBC Driver};ConnectionType=Local;…». */
-  A2_ODBC_CONEXION?: string;
-  /** PowerShell que ejecuta el lector ODBC. Vacío = el de 32 bits de Windows (el driver de DBISAM es de 32 bits). */
-  A2_ODBC_POWERSHELL?: string;
-  /** Consulta de la prueba de conexión (dist\diagnostico.js). */
-  A2_ODBC_SQL_PRUEBA: string;
-  A2_DB_TIMEOUT_MS: number;
+  /** Carpeta de datos de la empresa en a2 (la que tiene Scuentasxcobrar.dat): ruta local o \\servidor\recurso\...\Data. */
+  A2_DATOS_DIR?: string;
   /** Solo A2_DB_MOTOR=json: carpeta con <consulta>.json. */
   A2_JSON_DIR: string;
 
   // --- Sincronización
-  CONSULTAS_DIR: string;
+  /** Entidades que se sincronizan, en minúsculas. */
+  ENTIDADES: IdEntidad[];
   ESTADO_DIR: string;
   INTERVALO_MIN: number;
   SINCRONIZAR_AL_INICIAR: boolean;
@@ -75,6 +77,13 @@ export function leerConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     }
     return n;
   };
+  const lista = (k: string, porDefecto: string): IdEntidad[] => {
+    const ids = texto(k, porDefecto).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const malas = ids.filter((x) => !(ENTIDADES_POSIBLES as readonly string[]).includes(x));
+    if (malas.length) errores.push(`${k}: ${malas.join(', ')} no es una de ${ENTIDADES_POSIBLES.join(', ')}`);
+    if (!ids.length) errores.push(`${k}: indique al menos una entidad`);
+    return ENTIDADES_POSIBLES.filter((x) => ids.includes(x));
+  };
   const booleano = (k: string, porDefecto: boolean) => {
     const v = valor(k)?.toLowerCase();
     if (v === undefined) return porDefecto;
@@ -91,13 +100,10 @@ export function leerConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     EWINET_JWT: valor('EWINET_JWT'),
     EWINET_API_TIMEOUT_MS: entero('EWINET_API_TIMEOUT_MS', 60_000, 5_000, 300_000),
     EWINET_API_REINTENTOS: entero('EWINET_API_REINTENTOS', 6, 0, 12),
-    A2_DB_MOTOR: opcion('A2_DB_MOTOR', ['odbc', 'json'] as const),
-    A2_ODBC_CONEXION: valor('A2_ODBC_CONEXION'),
-    A2_ODBC_POWERSHELL: valor('A2_ODBC_POWERSHELL'),
-    A2_ODBC_SQL_PRUEBA: texto('A2_ODBC_SQL_PRUEBA', 'SELECT COUNT(*) AS n FROM Szonas'),
-    A2_DB_TIMEOUT_MS: entero('A2_DB_TIMEOUT_MS', 120_000, 5_000, 1_800_000),
+    A2_DB_MOTOR: opcion('A2_DB_MOTOR', ['dbisam', 'json'] as const),
+    A2_DATOS_DIR: valor('A2_DATOS_DIR'),
     A2_JSON_DIR: texto('A2_JSON_DIR', './datos-json'),
-    CONSULTAS_DIR: texto('CONSULTAS_DIR', './consultas'),
+    ENTIDADES: lista('ENTIDADES', ENTIDADES_POR_DEFECTO),
     ESTADO_DIR: texto('ESTADO_DIR', './estado'),
     INTERVALO_MIN: entero('INTERVALO_MIN', 10, 1, 1440),
     SINCRONIZAR_AL_INICIAR: booleano('SINCRONIZAR_AL_INICIAR', true),
@@ -120,7 +126,7 @@ export function leerConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     if (url && url.protocol !== 'https:') errores.push('EWINET_API_URL: en producción la API debe ser https');
     if (!c.EWINET_JWT) errores.push('EWINET_JWT: falta el JWT que emite la API');
   }
-  if (c.A2_DB_MOTOR === 'odbc' && !c.A2_ODBC_CONEXION) errores.push('A2_ODBC_CONEXION: A2_DB_MOTOR=odbc requiere la cadena de conexión ODBC (por ejemplo DSN=a2lectura)');
+  if (c.A2_DB_MOTOR === 'dbisam' && !c.A2_DATOS_DIR) errores.push('A2_DATOS_DIR: A2_DB_MOTOR=dbisam requiere la carpeta de datos de a2 (la que tiene Scuentasxcobrar.dat)');
 
   if (errores.length) throw new Error(`Configuración inválida:\n${errores.map((e) => `  · ${e}`).join('\n')}`);
   return c;

@@ -1,8 +1,9 @@
 # 05 · Esquema de las tablas de a2 (Empre001\Data)
 
-Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (campos) e `.idx` (nombres de índices) de la copia entregada. No contiene datos. Explicación del método y de los tipos en [04-hallazgos-a2.md](04-hallazgos-a2.md).
+Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (campos) e `.idx` (nombres de índices) de la copia entregada. No contiene datos. Explicación del método y de los tipos en [04-hallazgos-a2.md](04-hallazgos-a2.md) §2.1.
 
-- Los **nombres** y el **largo** de los textos son exactos. El **nombre del tipo** es una traducción del código interno de DBISAM; confírmelo con `scripts/extraer-esquema.ps1` cuando el driver ODBC esté instalado en la VM.
+- Los **nombres** y el **largo** de los textos son exactos. El **nombre del tipo** sale del código interno de DBISAM ([04](04-hallazgos-a2.md) §2.1). El 2026-12-10 se corrigió el de los códigos 4 y 5, que estaban invertidos: los campos de código 4 solo guardan 0 o 1 en toda la copia (**Lógico**) y los de código 5 llegan a 6.949 (**Entero corto**).
+- En la VM, `node dist\esquema.js` saca esta misma estructura de las tablas reales, para compararla cuando a2Softway actualice a2.
 - `MB` es el tamaño del archivo `.dat` (los textos largos viven aparte, en `.blb`).
 - Los índices listados son los nombres guardados en el `.idx`; los campos que componen cada índice no se pudieron leer de la cabecera.
 
@@ -36,44 +37,44 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 18 | FCC_ULTABONOMTO | Número (moneda) |
 | 19 | FCC_ULTFECHAABONO | Fecha y hora |
 | 20 | FCC_IMPUESTOORG | Número (moneda) |
-| 21 | FCC_AFECTACOMISIONES | Entero corto |
-| 22 | FCC_AFECTAVENTASMES | Entero corto |
-| 23 | FCC_AFECTALIBROVENTAS | Entero corto |
+| 21 | FCC_AFECTACOMISIONES | Lógico |
+| 22 | FCC_AFECTAVENTASMES | Lógico |
+| 23 | FCC_AFECTALIBROVENTAS | Lógico |
 | 24 | FCC_MTOCOMISION | Número (moneda) |
 | 25 | FCC_COSTOOPERACION | Número (moneda) |
-| 26 | FCC_ESPAGO | Entero corto |
-| 27 | FCC_ESCHEQUE | Entero corto |
+| 26 | FCC_ESPAGO | Lógico |
+| 27 | FCC_ESCHEQUE | Lógico |
 | 28 | FCC_NROVENDEDOR | Texto(30) |
-| 29 | FCC_ESRETENCION | Entero corto |
-| 30 | FCC_FLAGAUDITORIA | Entero corto |
+| 29 | FCC_ESRETENCION | Lógico |
+| 30 | FCC_FLAGAUDITORIA | Lógico |
 | 31 | FCC_MONTORETENCION | Número (moneda) |
-| 32 | FCC_INCLUIRLIBROIVA | Entero corto |
+| 32 | FCC_INCLUIRLIBROIVA | Lógico |
 | 33 | FCC_MONTOIVA | Número (moneda) |
 | 34 | FCC_CODERETENCION | Texto(20) |
 | 35 | FCC_BASERETENCION | Número (moneda) |
 | 36 | FCC_BASEIMPONIBLE | Número (moneda) |
 | 37 | FCC_BASEIMPONIBLE2 | Número (moneda) |
-| 38 | FCC_MULTIPLERETENCION | Entero corto |
+| 38 | FCC_MULTIPLERETENCION | Lógico |
 | 39 | FCC_MONTOMONEDAEXT | Número (moneda) |
 | 40 | FCC_FACTORCAMBIO | Número |
 | 41 | FCC_IMPUESTO1 | Número (moneda) |
-| 42 | FCC_IMPUESTO1PORCENT | Entero corto |
+| 42 | FCC_IMPUESTO1PORCENT | Lógico |
 | 43 | FCC_MTOIMPUESTO1 | Número (moneda) |
 | 44 | FCC_IMPUESTO2 | Número (moneda) |
-| 45 | FCC_IMPUESTO2PORCENT | Entero corto |
+| 45 | FCC_IMPUESTO2PORCENT | Lógico |
 | 46 | FCC_MTOIMPUESTO2 | Número (moneda) |
-| 47 | FCC_ESCHEQUEDEVUELTO | Entero corto |
+| 47 | FCC_ESCHEQUEDEVUELTO | Lógico |
 | 48 | FCC_VIENEDE | Entero |
 | 49 | FCC_FORMAPAGO | Blob |
 | 50 | FCC_MONTOPAGOADELANTADO | Número (moneda) |
-| 51 | FCC_DEPOSITADO | Entero corto |
+| 51 | FCC_DEPOSITADO | Lógico |
 | 52 | FCC_USUARIO | Entero |
 | 53 | FCC_DOCUMENTOORIGEN | Texto(100) |
 | 54 | FCC_MONEDA | Entero |
 | 55 | FCC_FECHARECEPCION | Fecha |
-| 56 | FCC_MARKPERIODO | Entero corto |
+| 56 | FCC_MARKPERIODO | Lógico |
 | 57 | FCC_PAGOORIGINAL | Número (moneda) |
-| 58 | FCC_CONVERTED | Entero corto |
+| 58 | FCC_CONVERTED | Lógico |
 | 59 | FCC_ULTFECHAMORA | Fecha |
 | 60 | FCC_ULTFECHADESCUENTO | Fecha |
 | 61 | BASE_AUTOINCREMENT | Autoincremento |
@@ -86,24 +87,24 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 68 | FCC_SERIE | Texto(30) |
 | 69 | FCC_CTOCOSTO | Texto(30) |
 | 70 | FCC_DOCUMENTOAFECTADO | Texto(30) |
-| 71 | FCC_COMISIONYAPAGADA | Entero corto |
+| 71 | FCC_COMISIONYAPAGADA | Lógico |
 | 72 | FCC_MONTOLIQUIDADO | Número (moneda) |
-| 73 | FCC_SINCREDITOFISCAL | Entero corto |
-| 74 | FCC_VTANAPAGO | Lógico |
+| 73 | FCC_SINCREDITOFISCAL | Lógico |
+| 74 | FCC_VTANAPAGO | Entero corto |
 | 75 | FCC_MONEDACAMBIO | Texto(10) |
-| 76 | FCC_ORIGENCAMBIO | Lógico |
+| 76 | FCC_ORIGENCAMBIO | Entero corto |
 | 77 | FCC_CODECAMBIO | Texto(10) |
 | 78 | FCC_VUELTOORG | Número (moneda) |
 | 79 | FCC_FACTORREFERENCIA | Número |
 | 80 | FCC_FACTORVUELTO | Número |
-| 81 | FCC_FACTORVUELTOTIPO | Lógico |
-| 82 | FCC_ADELANTOXCAMBIO | Lógico |
+| 81 | FCC_FACTORVUELTOTIPO | Entero corto |
+| 82 | FCC_ADELANTOXCAMBIO | Entero corto |
 | 83 | FCC_FACTORREFERENCIA2 | Número |
 | 84 | FCC_MULTIVUELTO | Blob |
 | 85 | FCC_BASEIGTF | Número |
 | 86 | FCC_IMPRENTAASIGNACION | Texto(15) |
 | 87 | FCC_IMPRENTAHORA | Texto(15) |
-| 88 | FCC_STATUSIMPRENTA | Lógico |
+| 88 | FCC_STATUSIMPRENTA | Entero corto |
 | 89 | FCC_IDDOCUMENTOORIGEN | Texto(20) |
 | 90 | FCC_IDSERIEDOCORIGEN | Texto(20) |
 | 91 | FCC_IDMTODOCORIGEN | Número |
@@ -123,7 +124,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | FTI_DOCUMENTO | Texto(15) |
 | 3 | FTI_TIPO | Entero |
 | 4 | FTI_STATUS | Entero |
-| 5 | FTI_VISIBLE | Entero corto |
+| 5 | FTI_VISIBLE | Lógico |
 | 6 | FTI_FECHAEMISION | Fecha y hora |
 | 7 | FTI_DEPOSITOSOURCE | Entero |
 | 8 | FTI_DEPOSITODESTINO | Entero |
@@ -140,19 +141,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 19 | FTI_PROPOSITO | Texto(50) |
 | 20 | FTI_RESPONSABLE | Texto(100) |
 | 21 | FTI_DETALLE | Memo |
-| 22 | FTI_TIENELOTES | Entero corto |
-| 23 | FTI_UPDATEITEMS | Entero corto |
+| 22 | FTI_TIENELOTES | Lógico |
+| 23 | FTI_UPDATEITEMS | Lógico |
 | 24 | FTI_TOTALBRUTO | Número (moneda) |
 | 25 | FTI_DESCUENTO1PORCENT | Número (moneda) |
 | 26 | FTI_DESCUENTO1MONTO | Número (moneda) |
-| 27 | FTI_DESCUENTO1ORIGEN | Lógico |
+| 27 | FTI_DESCUENTO1ORIGEN | Entero corto |
 | 28 | FTI_DESCUENTO2PORCENT | Número (moneda) |
 | 29 | FTI_DESCUENTO2MONTO | Número (moneda) |
-| 30 | FTI_DESCUENTO2ORIGEN | Lógico |
+| 30 | FTI_DESCUENTO2ORIGEN | Entero corto |
 | 31 | FTI_DESCUENTOPARCIAL | Número (moneda) |
 | 32 | FTI_FLETEPORCENT | Número (moneda) |
 | 33 | FTI_FLETEMONEDA | Número (moneda) |
-| 34 | FTI_FLETEORIGEN | Lógico |
+| 34 | FTI_FLETEORIGEN | Entero corto |
 | 35 | FTI_BASEIMPONIBLE | Número (moneda) |
 | 36 | FTI_BASEIMPONIBLE2 | Número (moneda) |
 | 37 | FTI_IMPUESTO1PORCENT | Número (moneda) |
@@ -171,7 +172,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 50 | FTI_DETALLECOMENTARIO | Memo |
 | 51 | FTI_ORDENCOMPRA | Texto(50) |
 | 52 | FTI_PLANILLAIMPORTACION | Blob |
-| 53 | FTI_EXISTEPLANILLAIMPORTACION | Entero corto |
+| 53 | FTI_EXISTEPLANILLAIMPORTACION | Lógico |
 | 54 | FTI_PORCENTFLETESINASIGNAR | Número (moneda) |
 | 55 | FTI_SALDOOPERACION | Número (moneda) |
 | 56 | FTI_MONEDAPAGO | Entero |
@@ -179,20 +180,20 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 58 | FTI_TOTALPRECIO | Número (moneda) |
 | 59 | FTI_VUELTO | Número (moneda) |
 | 60 | FTI_AUTORIZADOS | Entero |
-| 61 | FTI_EXCENTO | Entero corto |
+| 61 | FTI_EXCENTO | Lógico |
 | 62 | FTI_COSTODEVENTA | Número (moneda) |
 | 63 | FTI_TIPOOPERACIONORIGEN | Entero |
 | 64 | FTI_DOCUMENTOORIGEN | Texto(30) |
-| 65 | FTI_FROMCOMPUESTOS | Entero corto |
+| 65 | FTI_FROMCOMPUESTOS | Lógico |
 | 66 | FTI_VENDEDORASIGNADO | Texto(50) |
 | 67 | FTI_ZONAVENTA | Texto(25) |
-| 68 | FTI_PENDINGFORPRINT | Entero corto |
+| 68 | FTI_PENDINGFORPRINT | Lógico |
 | 69 | FTI_COBRADORASIGNADO | Texto(50) |
 | 70 | FTI_COMISIONCOBROS | Número (moneda) |
-| 71 | FTI_COMISIONCOBROSBLOQUEADA | Entero corto |
+| 71 | FTI_COMISIONCOBROSBLOQUEADA | Lógico |
 | 72 | FTI_FACTURASLOTERANDOM | Texto(20) |
-| 73 | FTI_MULTIPLEVENDEDOR | Entero corto |
-| 74 | FTI_MULTIPLEDEPOSITO | Entero corto |
+| 73 | FTI_MULTIPLEVENDEDOR | Lógico |
+| 74 | FTI_MULTIPLEDEPOSITO | Lógico |
 | 75 | FTI_TIMESAVED | Entero |
 | 76 | FTI_TIPOPRECIO | Entero |
 | 77 | BASE_AUTOINCREMENT | Autoincremento |
@@ -232,21 +233,21 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 111 | FTI_CREDICARD | Memo |
 | 112 | FTI_MAQUINAFISCAL | Texto(50) |
 | 113 | FTI_TOTALPAGINAS | Entero |
-| 114 | FTI_SUCURSALORIGEN | Lógico |
+| 114 | FTI_SUCURSALORIGEN | Entero corto |
 | 115 | FTI_FECHALIBRO | Fecha y hora |
 | 116 | FTI_IVAINTERESES | Número (moneda) |
-| 117 | FTI_REIMPRESAFISCAL | Entero corto |
+| 117 | FTI_REIMPRESAFISCAL | Lógico |
 | 118 | FTI_DCTOFISCALORIGEN | Texto(50) |
 | 119 | FTI_FECHAFACTURA | Fecha |
 | 120 | FTI_DCTOIVA | Número |
 | 121 | FTI_FACTORREFERENCIA2 | Número |
 | 122 | FTI_MONEDACAMBIO | Texto(10) |
-| 123 | FTI_TIPOFACTORCAMBIO | Lógico |
-| 124 | FTI_ORIGENCAMBIO | Lógico |
+| 123 | FTI_TIPOFACTORCAMBIO | Entero corto |
+| 124 | FTI_ORIGENCAMBIO | Entero corto |
 | 125 | FTI_FACTORVUELTO | Número |
 | 126 | FTI_CODECAMBIO | Texto(10) |
 | 127 | FTI_VUELTOORG | Número (moneda) |
-| 128 | FTI_VTANAPAGO | Lógico |
+| 128 | FTI_VTANAPAGO | Entero corto |
 | 129 | FTI_MULTIVUELTO | Blob |
 | 130 | FTI_EXTRAFIELD01 | Texto(40) |
 | 131 | FTI_EXTRAFIELD02 | Texto(40) |
@@ -256,7 +257,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 135 | FTI_BASEIGTF | Número |
 | 136 | FTI_IMPRENTAASIGNACION | Texto(15) |
 | 137 | FTI_IMPRENTAHORA | Texto(15) |
-| 138 | FTI_STATUSIMPRENTA | Lógico |
+| 138 | FTI_STATUSIMPRENTA | Entero corto |
 | 139 | FTI_IMPRENTADOCORIGEN | Texto(15) |
 | 140 | FTI_IMPRENTAMOTIVO | Texto(255) |
 | 141 | FTI_IMPRENTAFECHAORIGEN | Fecha |
@@ -268,7 +269,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 147 | FTI_IMPRENTACONTROLORIGEN | Texto(25) |
 | 148 | FTI_CAMPOS | Memo |
 | 149 | FTI_PRIMERAFECHA | Fecha |
-| 150 | FTI_ORIGENFISCAL | Lógico |
+| 150 | FTI_ORIGENFISCAL | Entero corto |
 
 ## STransCuentas
 
@@ -279,9 +280,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FE_CODE | Autoincremento |
 | 2 | FE_CODECUENTA | Texto(30) |
 | 3 | FE_BANCOORIGEN | Texto(30) |
-| 4 | FE_TIPOOPERACION | Lógico |
-| 5 | FE_TIPOTRANSACCION | Lógico |
-| 6 | FE_VISIBLE | Entero corto |
+| 4 | FE_TIPOOPERACION | Entero corto |
+| 5 | FE_TIPOTRANSACCION | Entero corto |
+| 6 | FE_VISIBLE | Lógico |
 | 7 | FE_OPERACIONAUTOINC | Entero |
 | 8 | FE_VENTAAUTOINCREMENT | Entero |
 | 9 | FE_POSARRAYVENTA | Entero |
@@ -291,8 +292,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 13 | FE_MONTOCOMISION | Número (moneda) |
 | 14 | FE_FECHA | Fecha |
 | 15 | FE_FECHAMOVIMIENTO | Fecha |
-| 16 | FE_STATUS | Lógico |
-| 17 | FE_DIFERIDO | Entero corto |
+| 16 | FE_STATUS | Entero corto |
+| 17 | FE_DIFERIDO | Lógico |
 | 18 | FE_CODECLIENTE | Texto(30) |
 | 19 | FE_NOLINEA | Entero |
 | 20 | BASE_AUTOINCREMENT | Autoincremento |
@@ -300,10 +301,10 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 22 | FE_CTOCOSTO | Texto(30) |
 | 23 | FE_MTOBASE | Número (moneda) |
 | 24 | FE_DESCRIPCIONCOMPROBANTE | Memo |
-| 25 | FE_ESNOTA | Entero corto |
-| 26 | FE_ESDEBITOBANCARIO | Entero corto |
+| 25 | FE_ESNOTA | Lógico |
+| 26 | FE_ESDEBITOBANCARIO | Lógico |
 | 27 | FE_MTOEFECTIVO | Número (moneda) |
-| 28 | FE_ORIGEN | Lógico |
+| 28 | FE_ORIGEN | Entero corto |
 | 29 | FE_DETALLEMOV | Texto(200) |
 | 30 | FE_CODEPAGO | Texto(10) |
 
@@ -323,35 +324,35 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FDI_LINEAORIGEN | Entero |
 | 9 | FDI_CLASIFICACION | Entero |
 | 10 | FDI_STATUS | Entero |
-| 11 | FDI_VISIBLE | Entero corto |
+| 11 | FDI_VISIBLE | Lógico |
 | 12 | FDI_COSTO | Número (moneda) |
 | 13 | FDI_CANTIDAD | Número |
 | 14 | FDI_CANTIDADPENDIENTE | Número |
 | 15 | FDI_LOTE | Texto(100) |
 | 16 | FDI_LOTERANDOM | Entero |
-| 17 | FDI_NEWLOTE | Entero corto |
+| 17 | FDI_NEWLOTE | Lógico |
 | 18 | FDI_DEPOSITOSOURCE | Entero |
 | 19 | FDI_DEPOSITOTARGET | Entero |
 | 20 | FDI_OPERACION_AUTOINCREMENT | Entero |
-| 21 | FDI_DECIMALES | Entero corto |
-| 22 | FDI_DECIMALESPEN | Entero corto |
+| 21 | FDI_DECIMALES | Lógico |
+| 22 | FDI_DECIMALESPEN | Lógico |
 | 23 | FDI_SERIALNUMBER | Entero |
-| 24 | FDI_USASERIALES | Entero corto |
-| 25 | FDI_USADEPOSITOS | Entero corto |
+| 24 | FDI_USASERIALES | Lógico |
+| 25 | FDI_USADEPOSITOS | Lógico |
 | 26 | FDI_COSTOOPERACION | Número (moneda) |
 | 27 | FDI_MEMODETALLE | Memo |
 | 28 | FDI_MONEDA | Entero |
 | 29 | FDI_FACTORCAMBIO | Número |
 | 30 | FDI_DETALLECOSTOSIMPORTACION | Blob |
 | 31 | FDI_DETALLEPLANILLAIMPORTACION | Blob |
-| 32 | FDI_EXISTEDETALLEIMPORTACION | Entero corto |
-| 33 | FDI_EXISTEDETALLEDECOSTOS | Entero corto |
+| 32 | FDI_EXISTEDETALLEIMPORTACION | Lógico |
+| 33 | FDI_EXISTEDETALLEDECOSTOS | Lógico |
 | 34 | FDI_ALICUOTAFLETEOTROS | Número (moneda) |
 | 35 | FDI_IMPUESTO1 | Número (moneda) |
-| 36 | FDI_PORCENTIMPUESTO1 | Entero corto |
+| 36 | FDI_PORCENTIMPUESTO1 | Lógico |
 | 37 | FDI_MONTOIMPUESTO1 | Número (moneda) |
 | 38 | FDI_IMPUESTO2 | Número (moneda) |
-| 39 | FDI_PORCENTIMPUESTO2 | Entero corto |
+| 39 | FDI_PORCENTIMPUESTO2 | Lógico |
 | 40 | FDI_MONTOIMPUESTO2 | Número (moneda) |
 | 41 | FDI_ORIGENPRICE | Entero |
 | 42 | FDI_PORCENTDESCPARCIAL | Número (moneda) |
@@ -361,19 +362,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 46 | FDI_PRECIODEVENTA | Número (moneda) |
 | 47 | FDI_ROUNDDESCTPARCIAL | Entero |
 | 48 | FDI_COMISIONFIJA | Número (moneda) |
-| 49 | FDI_COMISIONFIJAP | Entero corto |
+| 49 | FDI_COMISIONFIJAP | Lógico |
 | 50 | FDI_UNDDESCARGA | Número (moneda) |
 | 51 | FDI_UNDCAPACIDAD | Número (moneda) |
-| 52 | FDI_UNDDETALLADA | Entero corto |
+| 52 | FDI_UNDDETALLADA | Lógico |
 | 53 | FDI_INDEXPRICES | Entero |
-| 54 | FDI_PARTESUSANSERIALES | Entero corto |
+| 54 | FDI_PARTESUSANSERIALES | Lógico |
 | 55 | FDI_COSTODEVENTAS | Número (moneda) |
 | 56 | FDI_DESCRIPCIONOFERTA | Texto(100) |
 | 57 | FDI_VENDEDORASIGNADO | Texto(50) |
 | 58 | FDI_MONTOCOMISION | Número (moneda) |
 | 59 | FDI_PRECIOBASECOMISION | Número (moneda) |
-| 60 | FDI_COMISIONBLOQUEADA | Entero corto |
-| 61 | FDI_COMISIONYAPAGADA | Entero corto |
+| 60 | FDI_COMISIONBLOQUEADA | Lógico |
+| 61 | FDI_COMISIONYAPAGADA | Lógico |
 | 62 | FDI_DOCUMENTOLIBERACION | Texto(20) |
 | 63 | FDI_TIPODECOMISION | Entero |
 | 64 | FDI_PRICEFORCOMISION | Entero |
@@ -381,12 +382,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 66 | FDI_USER | Entero |
 | 67 | FDI_PORCENTDESCUENTO1 | Número (moneda) |
 | 68 | FDI_PORCENTDESCUENTO2 | Número (moneda) |
-| 69 | FDI_COSTOSUPDATE | Entero corto |
+| 69 | FDI_COSTOSUPDATE | Lógico |
 | 70 | BASE_AUTOINCREMENT | Autoincremento |
 | 71 | FDI_TOTALPESO | Número (moneda) |
 | 72 | FDI_CTOCOSTO | Entero |
 | 73 | FDI_AUTORIZADO | Texto(10) |
-| 74 | FDI_MARKPERIODO | Entero corto |
+| 74 | FDI_MARKPERIODO | Lógico |
 | 75 | FDI_CTOCOSTOSTR | Texto(30) |
 | 76 | FDI_COSTOACTUALNACIONAL | Número (moneda) |
 | 77 | FDI_COSTOACTUALEXT | Número (moneda) |
@@ -394,8 +395,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 79 | FDI_COSTOAJUSTADO | Número (moneda) |
 | 80 | FDI_FECHALIBRO | Fecha |
 | 81 | FDI_MONTOLIQUIDADO | Número (moneda) |
-| 82 | FDI_TIPODOCUMENTOORIGEN | Lógico |
-| 83 | FDI_STATUSDOCUMENTOORIGEN | Lógico |
+| 82 | FDI_TIPODOCUMENTOORIGEN | Entero corto |
+| 83 | FDI_STATUSDOCUMENTOORIGEN | Entero corto |
 | 84 | FDI_DCTOIVA | Número |
 | 85 | FDI_MONTOIMPUESTO1DCTO | Número (moneda) |
 | 86 | FDI_PRECIODEVENTADCTO | Número (moneda) |
@@ -427,44 +428,44 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 18 | FCC_ULTABONOMTO | Número (moneda) |
 | 19 | FCC_ULTFECHAABONO | Fecha y hora |
 | 20 | FCC_IMPUESTOORG | Número (moneda) |
-| 21 | FCC_AFECTACOMISIONES | Entero corto |
-| 22 | FCC_AFECTAVENTASMES | Entero corto |
-| 23 | FCC_AFECTALIBROVENTAS | Entero corto |
+| 21 | FCC_AFECTACOMISIONES | Lógico |
+| 22 | FCC_AFECTAVENTASMES | Lógico |
+| 23 | FCC_AFECTALIBROVENTAS | Lógico |
 | 24 | FCC_MTOCOMISION | Número (moneda) |
 | 25 | FCC_COSTOOPERACION | Número (moneda) |
-| 26 | FCC_ESPAGO | Entero corto |
-| 27 | FCC_ESCHEQUE | Entero corto |
+| 26 | FCC_ESPAGO | Lógico |
+| 27 | FCC_ESCHEQUE | Lógico |
 | 28 | FCC_NROVENDEDOR | Texto(30) |
-| 29 | FCC_ESRETENCION | Entero corto |
-| 30 | FCC_FLAGAUDITORIA | Entero corto |
+| 29 | FCC_ESRETENCION | Lógico |
+| 30 | FCC_FLAGAUDITORIA | Lógico |
 | 31 | FCC_MONTORETENCION | Número (moneda) |
-| 32 | FCC_INCLUIRLIBROIVA | Entero corto |
+| 32 | FCC_INCLUIRLIBROIVA | Lógico |
 | 33 | FCC_MONTOIVA | Número (moneda) |
 | 34 | FCC_CODERETENCION | Texto(20) |
 | 35 | FCC_BASERETENCION | Número (moneda) |
 | 36 | FCC_BASEIMPONIBLE | Número (moneda) |
 | 37 | FCC_BASEIMPONIBLE2 | Número (moneda) |
-| 38 | FCC_MULTIPLERETENCION | Entero corto |
+| 38 | FCC_MULTIPLERETENCION | Lógico |
 | 39 | FCC_MONTOMONEDAEXT | Número (moneda) |
 | 40 | FCC_FACTORCAMBIO | Número |
 | 41 | FCC_IMPUESTO1 | Número (moneda) |
-| 42 | FCC_IMPUESTO1PORCENT | Entero corto |
+| 42 | FCC_IMPUESTO1PORCENT | Lógico |
 | 43 | FCC_MTOIMPUESTO1 | Número (moneda) |
 | 44 | FCC_IMPUESTO2 | Número (moneda) |
-| 45 | FCC_IMPUESTO2PORCENT | Entero corto |
+| 45 | FCC_IMPUESTO2PORCENT | Lógico |
 | 46 | FCC_MTOIMPUESTO2 | Número (moneda) |
-| 47 | FCC_ESCHEQUEDEVUELTO | Entero corto |
+| 47 | FCC_ESCHEQUEDEVUELTO | Lógico |
 | 48 | FCC_VIENEDE | Entero |
 | 49 | FCC_FORMAPAGO | Blob |
 | 50 | FCC_MONTOPAGOADELANTADO | Número (moneda) |
-| 51 | FCC_DEPOSITADO | Entero corto |
+| 51 | FCC_DEPOSITADO | Lógico |
 | 52 | FCC_USUARIO | Entero |
 | 53 | FCC_DOCUMENTOORIGEN | Texto(100) |
 | 54 | FCC_MONEDA | Entero |
 | 55 | FCC_FECHARECEPCION | Fecha |
-| 56 | FCC_MARKPERIODO | Entero corto |
+| 56 | FCC_MARKPERIODO | Lógico |
 | 57 | FCC_PAGOORIGINAL | Número (moneda) |
-| 58 | FCC_CONVERTED | Entero corto |
+| 58 | FCC_CONVERTED | Lógico |
 | 59 | FCC_ULTFECHAMORA | Fecha |
 | 60 | FCC_ULTFECHADESCUENTO | Fecha |
 | 61 | BASE_AUTOINCREMENT | Autoincremento |
@@ -482,8 +483,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 73 | FCC_REFERENCIA | Texto(20) |
 | 74 | FCC_DOCUMENTOAFECTADO | Texto(30) |
 | 75 | FCC_FECHAPAGO | Fecha |
-| 76 | FCC_ENTERADO | Entero corto |
-| 77 | FCC_VTANAPAGO | Lógico |
+| 76 | FCC_ENTERADO | Lógico |
+| 77 | FCC_VTANAPAGO | Entero corto |
 | 78 | FCC_FACTORREFERENCIA | Número |
 | 79 | FCC_FACTORREFERENCIA2 | Número |
 
@@ -494,37 +495,37 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FTB_BANCO | Texto(30) |
-| 2 | FTB_TIPO | Lógico |
+| 2 | FTB_TIPO | Entero corto |
 | 3 | FTB_FECHA | Fecha y hora |
 | 4 | FTB_STATUS | Texto(2) |
 | 5 | FTB_FECHALIBERACION | Fecha y hora |
-| 6 | FTB_STATUSLIBERACION | Entero corto |
+| 6 | FTB_STATUSLIBERACION | Lógico |
 | 7 | FTB_DOCUMENTO | Texto(20) |
 | 8 | FTB_MONTO | Número (moneda) |
 | 9 | FTB_FACTORORIGINAL | Número |
 | 10 | FTB_IMPUESTO | Número (moneda) |
 | 11 | FTB_BENEFICIARIO | Texto(80) |
 | 12 | FTB_CODEBENEFICIARIO | Texto(25) |
-| 13 | FTB_ORIGENBENEFICIARIO | Lógico |
+| 13 | FTB_ORIGENBENEFICIARIO | Entero corto |
 | 14 | FTB_CONCEPTO | Texto(100) |
 | 15 | FTB_CODECONCEPTO | Texto(25) |
 | 16 | FTB_MEMODETALLE | Memo |
 | 17 | FTB_NROCOMPROBANTE | Texto(20) |
-| 18 | FTB_ESDEBITOBANCARIO | Entero corto |
-| 19 | FTB_ESCHEQUEDEVUELTO | Entero corto |
+| 18 | FTB_ESDEBITOBANCARIO | Lógico |
+| 19 | FTB_ESCHEQUEDEVUELTO | Lógico |
 | 20 | FTB_FECHACONCILIACION | Fecha |
 | 21 | FTB_NUMEROCONCILIACION | Entero |
 | 22 | FTB_SALDOANTERIOR | Número (moneda) |
 | 23 | FTB_AUTOINCREMENTORIGEN | Entero |
 | 24 | BASE_AUTOINCREMENT | Autoincremento |
 | 25 | FTB_MONEDAORIGINAL | Texto(30) |
-| 26 | FTB_CONTABILIZADO | Entero corto |
+| 26 | FTB_CONTABILIZADO | Lógico |
 | 27 | FTB_USER | Texto(10) |
 | 28 | FTB_HORAOPERACION | Hora |
-| 29 | FTB_SUCURSALORIGEN | Lógico |
+| 29 | FTB_SUCURSALORIGEN | Entero corto |
 | 30 | FTB_CLASIFICACION | Entero |
 | 31 | FTB_CTOCOSTO | Texto(30) |
-| 32 | FTB_TIPOENDOSO | Entero corto |
+| 32 | FTB_TIPOENDOSO | Lógico |
 | 33 | FTB_FACTORREFERENCIA01 | Número |
 | 34 | FTB_FACTORREFERENCIA02 | Número |
 
@@ -536,12 +537,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FC_CODIGO | Texto(30) |
 | 2 | FC_DESCRIPCION | Texto(100) |
-| 3 | FC_STATUS | Entero corto |
+| 3 | FC_STATUS | Lógico |
 | 4 | FC_CLASIFICACION | Texto(25) |
 | 5 | FC_DESCRIPCIONDETALLADA | Memo |
 | 6 | FC_NIT | Texto(20) |
 | 7 | FC_RIF | Texto(20) |
-| 8 | FC_TIPO | Lógico |
+| 8 | FC_TIPO | Entero corto |
 | 9 | FC_CONTACTO | Texto(20) |
 | 10 | FC_DIRECCION1 | Memo |
 | 11 | FC_DIRECCION2 | Memo |
@@ -556,7 +557,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 20 | FC_COBRADOR | Texto(30) |
 | 21 | FC_LIMITECREDITO | Decimal (BCD) |
 | 22 | FC_DIASCREDITO | Entero |
-| 23 | FC_MORA | Entero corto |
+| 23 | FC_MORA | Lógico |
 | 24 | FC_FECHAINICIO | Fecha |
 | 25 | FC_MAXIMODESCUENTO | Decimal (BCD) |
 | 26 | FC_SALDO | Decimal (BCD) |
@@ -567,18 +568,18 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 31 | FC_MAXIMOCREDITO | Decimal (BCD) |
 | 32 | FC_PROMEDIOPAGOSDIAS | Entero |
 | 33 | FC_TOTALIVARETENIDO | Decimal (BCD) |
-| 34 | FC_DESCTOPRONTOPAGO | Entero corto |
-| 35 | FC_FLAGCONTABILIDAD | Entero corto |
-| 36 | FC_FLAGULTIMASOPERACIONES | Entero corto |
+| 34 | FC_DESCTOPRONTOPAGO | Lógico |
+| 35 | FC_FLAGCONTABILIDAD | Lógico |
+| 36 | FC_FLAGULTIMASOPERACIONES | Lógico |
 | 37 | FC_IMAGEN | Gráfico |
 | 38 | FC_FOTO | Gráfico |
 | 39 | FC_MONEDA | Texto(40) |
-| 40 | FC_EXENTO | Entero corto |
+| 40 | FC_EXENTO | Lógico |
 | 41 | FC_FRECUENCIA | Entero |
 | 42 | FC_DIACORTE | Entero |
 | 43 | FC_PRECIODEFECTO | Entero |
 | 44 | FC_DESCUENTOPRONTOPAGO | Blob |
-| 45 | FC_RECORDCONTADO | Entero corto |
+| 45 | FC_RECORDCONTADO | Lógico |
 | 46 | FC_FECHANACIMIENTO | Fecha |
 | 47 | BASE_AUTOINCREMENT | Autoincremento |
 | 48 | FC_RETENCION | Número |
@@ -591,8 +592,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 55 | FC_FORMATOPEDIDO | Texto(250) |
 | 56 | FC_MONEDACARGOSFIJO | Texto(10) |
 | 57 | FC_MONEDACONVENIO | Texto(10) |
-| 58 | FC_ESPECIAL | Entero corto |
-| 59 | FC_HISTORICO | Entero corto |
+| 58 | FC_ESPECIAL | Lógico |
+| 59 | FC_HISTORICO | Lógico |
 | 60 | FC_EMISION | Fecha |
 | 61 | FC_TOLERANCIA | Entero |
 | 62 | FC_CTOCOSTO | Texto(30) |
@@ -608,7 +609,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 72 | FC_UPCLOUD | Texto(100) |
 | 73 | BSUSER | Texto(100) |
 | 74 | BSPASS | Texto(100) |
-| 75 | BSST | Entero corto |
+| 75 | BSST | Lógico |
 | 76 | EMAIL2 | Texto(40) |
 | 77 | EMAIL3 | Texto(40) |
 | 78 | EMAIL4 | Texto(40) |
@@ -642,37 +643,37 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FCP_ULTABONODCTO | Texto(50) |
 | 17 | FCP_ULTFECHAABONO | Fecha y hora |
 | 18 | FCP_ULTABONOMTO | Número (moneda) |
-| 19 | FCP_AFECTACOMPRASMES | Entero corto |
-| 20 | FCP_AFECTALIBROCOMPRAS | Entero corto |
+| 19 | FCP_AFECTACOMPRASMES | Lógico |
+| 20 | FCP_AFECTALIBROCOMPRAS | Lógico |
 | 21 | FCP_MTOCOMISION | Número (moneda) |
 | 22 | FCP_COSTOOPERACION | Número (moneda) |
-| 23 | FCP_ESPAGO | Entero corto |
-| 24 | FCP_ESCHEQUE | Entero corto |
+| 23 | FCP_ESPAGO | Lógico |
+| 24 | FCP_ESCHEQUE | Lógico |
 | 25 | FCP_NROVENDEDOR | Texto(30) |
-| 26 | FCP_ESRETENCION | Entero corto |
+| 26 | FCP_ESRETENCION | Lógico |
 | 27 | FCP_USUARIO | Entero |
 | 28 | FCP_MONTORETENCION | Número (moneda) |
 | 29 | FCP_CODERETENCION | Texto(20) |
 | 30 | FCP_BASERETENCION | Número (moneda) |
 | 31 | FCP_BASEIMPONIBLE | Número (moneda) |
 | 32 | FCP_BASEIMPONIBLE2 | Número (moneda) |
-| 33 | FCP_MULTIPLERETENCION | Entero corto |
+| 33 | FCP_MULTIPLERETENCION | Lógico |
 | 34 | FCP_MONTOMONEDAEXT | Número (moneda) |
 | 35 | FCP_FACTORCAMBIO | Número |
 | 36 | FCP_IMPUESTO1 | Número (moneda) |
 | 37 | FCP_MTOIMPUESTO1 | Número (moneda) |
-| 38 | FCP_IMPUESTO1PORCENT | Entero corto |
+| 38 | FCP_IMPUESTO1PORCENT | Lógico |
 | 39 | FCP_IMPUESTO2 | Número (moneda) |
 | 40 | FCP_MTOIMPUESTO2 | Número (moneda) |
-| 41 | FCP_IMPUESTO2PORCENT | Entero corto |
-| 42 | FCP_ESCHEQUEDEVUELTO | Entero corto |
+| 41 | FCP_IMPUESTO2PORCENT | Lógico |
+| 42 | FCP_ESCHEQUEDEVUELTO | Lógico |
 | 43 | FCP_VIENEDE | Entero |
 | 44 | FCP_FORMAPAGO | Blob |
 | 45 | FCP_MONEDA | Entero |
 | 46 | FCP_FECHARECEPCION | Fecha |
-| 47 | FCP_MARKPERIODO | Entero corto |
+| 47 | FCP_MARKPERIODO | Lógico |
 | 48 | FCP_PAGOORIGINAL | Número (moneda) |
-| 49 | FCP_CONVERTED | Entero corto |
+| 49 | FCP_CONVERTED | Lógico |
 | 50 | BASE_AUTOINCREMENT | Autoincremento |
 | 51 | FCP_HORAEMISION | Hora |
 | 52 | FCP_CONTROL | Texto(20) |
@@ -683,22 +684,22 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 57 | FCP_CTOCOSTO | Texto(30) |
 | 58 | FCP_FECHALIBRO | Fecha y hora |
 | 59 | FCP_DOCUMENTOAFECTADO | Texto(30) |
-| 60 | FCP_SINCREDITOFISCAL | Entero corto |
-| 61 | FCP_VTANAPAGO | Lógico |
+| 60 | FCP_SINCREDITOFISCAL | Lógico |
+| 61 | FCP_VTANAPAGO | Entero corto |
 | 62 | FCP_MONEDACAMBIO | Texto(10) |
-| 63 | FCP_ORIGENCAMBIO | Lógico |
+| 63 | FCP_ORIGENCAMBIO | Entero corto |
 | 64 | FCP_CODECAMBIO | Texto(10) |
 | 65 | FCP_VUELTOORG | Número (moneda) |
 | 66 | FCP_FACTORREFERENCIA | Número |
 | 67 | FCP_FACTORVUELTO | Número |
 | 68 | FCP_FACTORVUELTOTIPO | Texto(10) |
-| 69 | FCP_ADELANTOXCAMBIO | Lógico |
+| 69 | FCP_ADELANTOXCAMBIO | Entero corto |
 | 70 | FCP_FACTORREFERENCIA2 | Número |
 | 71 | FCP_MULTIVUELTO | Blob |
 | 72 | FCP_BASEIGTF | Número |
 | 73 | FCP_IMPRENTAASIGNACION | Texto(15) |
 | 74 | FCP_IMPRENTAHORA | Texto(15) |
-| 75 | FCP_STATUSIMPRENTA | Lógico |
+| 75 | FCP_STATUSIMPRENTA | Entero corto |
 | 76 | FCP_IDDOCUMENTOORIGEN | Texto(20) |
 | 77 | FCP_IDSERIEDOCORIGEN | Texto(20) |
 | 78 | FCP_IDMTODOCORIGEN | Número |
@@ -751,37 +752,37 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FCP_ULTABONODCTO | Texto(50) |
 | 17 | FCP_ULTFECHAABONO | Fecha y hora |
 | 18 | FCP_ULTABONOMTO | Número (moneda) |
-| 19 | FCP_AFECTACOMPRASMES | Entero corto |
-| 20 | FCP_AFECTALIBROCOMPRAS | Entero corto |
+| 19 | FCP_AFECTACOMPRASMES | Lógico |
+| 20 | FCP_AFECTALIBROCOMPRAS | Lógico |
 | 21 | FCP_MTOCOMISION | Número (moneda) |
 | 22 | FCP_COSTOOPERACION | Número (moneda) |
-| 23 | FCP_ESPAGO | Entero corto |
-| 24 | FCP_ESCHEQUE | Entero corto |
+| 23 | FCP_ESPAGO | Lógico |
+| 24 | FCP_ESCHEQUE | Lógico |
 | 25 | FCP_NROVENDEDOR | Texto(30) |
-| 26 | FCP_ESRETENCION | Entero corto |
+| 26 | FCP_ESRETENCION | Lógico |
 | 27 | FCP_USUARIO | Entero |
 | 28 | FCP_MONTORETENCION | Número (moneda) |
 | 29 | FCP_CODERETENCION | Texto(20) |
 | 30 | FCP_BASERETENCION | Número (moneda) |
 | 31 | FCP_BASEIMPONIBLE | Número (moneda) |
 | 32 | FCP_BASEIMPONIBLE2 | Número (moneda) |
-| 33 | FCP_MULTIPLERETENCION | Entero corto |
+| 33 | FCP_MULTIPLERETENCION | Lógico |
 | 34 | FCP_MONTOMONEDAEXT | Número (moneda) |
 | 35 | FCP_FACTORCAMBIO | Número |
 | 36 | FCP_IMPUESTO1 | Número (moneda) |
 | 37 | FCP_MTOIMPUESTO1 | Número (moneda) |
-| 38 | FCP_IMPUESTO1PORCENT | Entero corto |
+| 38 | FCP_IMPUESTO1PORCENT | Lógico |
 | 39 | FCP_IMPUESTO2 | Número (moneda) |
 | 40 | FCP_MTOIMPUESTO2 | Número (moneda) |
-| 41 | FCP_IMPUESTO2PORCENT | Entero corto |
-| 42 | FCP_ESCHEQUEDEVUELTO | Entero corto |
+| 41 | FCP_IMPUESTO2PORCENT | Lógico |
+| 42 | FCP_ESCHEQUEDEVUELTO | Lógico |
 | 43 | FCP_VIENEDE | Entero |
 | 44 | FCP_FORMAPAGO | Blob |
 | 45 | FCP_MONEDA | Entero |
 | 46 | FCP_FECHARECEPCION | Fecha |
-| 47 | FCP_MARKPERIODO | Entero corto |
+| 47 | FCP_MARKPERIODO | Lógico |
 | 48 | FCP_PAGOORIGINAL | Número (moneda) |
-| 49 | FCP_CONVERTED | Entero corto |
+| 49 | FCP_CONVERTED | Lógico |
 | 50 | BASE_AUTOINCREMENT | Autoincremento |
 | 51 | FCP_CONTROL | Texto(20) |
 | 52 | FCP_DESCRIPCION | Texto(100) |
@@ -797,8 +798,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 62 | FCP_REFERENCIA | Texto(20) |
 | 63 | FCP_DOCUMENTOAFECTADO | Texto(30) |
 | 64 | FCP_FECHAPAGO | Fecha |
-| 65 | FCP_ENTERADO | Entero corto |
-| 66 | FCP_VTANAPAGO | Lógico |
+| 65 | FCP_ENTERADO | Lógico |
+| 66 | FCP_VTANAPAGO | Entero corto |
 | 67 | FCP_FACTORREFERENCIA | Número |
 | 68 | FCP_FACTORREFERENCIA2 | Número |
 
@@ -812,7 +813,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | FP_DESCRIPCION | Texto(50) |
 | 3 | FP_CLASIFICACION | Texto(25) |
 | 4 | FP_MONEDA | Texto(30) |
-| 5 | FP_STATUS | Entero corto |
+| 5 | FP_STATUS | Lógico |
 | 6 | FP_DESCRIPCIONDETALLADA | Memo |
 | 7 | FP_DIRECCION1 | Memo |
 | 8 | FP_DIRECCION2 | Memo |
@@ -840,7 +841,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 30 | FP_TOTALCOMPRAS | Decimal (BCD) |
 | 31 | FP_MAXIMOCREDITO | Decimal (BCD) |
 | 32 | FP_PROMEDIOPAGODIAS | Entero |
-| 33 | FP_DESCTOPRONTOPAGO | Entero corto |
+| 33 | FP_DESCTOPRONTOPAGO | Lógico |
 | 34 | FP_TOTALIVAPAGADO | Decimal (BCD) |
 | 35 | FP_PORCRETENCION | Decimal (BCD) |
 | 36 | FP_DESCUENTOPRONTOPAGO | Blob |
@@ -850,7 +851,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 40 | FP_FORMATOCOMPRA | Texto(250) |
 | 41 | FP_FORMATODEVOLUCION | Texto(250) |
 | 42 | FP_FORMATONOTAENTREGA | Texto(250) |
-| 43 | FP_ESPECIAL | Entero corto |
+| 43 | FP_ESPECIAL | Lógico |
 | 44 | FC_CTOCOSTO | Texto(30) |
 | 45 | FP_RETENCIONIVA | Número (moneda) |
 | 46 | FP_CTOCOSTO | Texto(30) |
@@ -868,7 +869,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FS_TIPO | Lógico |
+| 1 | FS_TIPO | Entero corto |
 | 2 | FS_CODIGOP | Texto(30) |
 | 3 | FS_SERIAL | Texto(50) |
 | 4 | FS_AUTOINCREMENT | Autoincremento |
@@ -876,7 +877,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 6 | FS_LOTE | Texto(30) |
 | 7 | FS_DOCUMENTO | Texto(15) |
 | 8 | FS_PUESTO | Texto(30) |
-| 9 | FS_VISIBLE | Entero corto |
+| 9 | FS_VISIBLE | Lógico |
 | 10 | FS_TIPOOPERACION | Entero |
 | 11 | FS_STATUS | Entero |
 | 12 | FS_RANDOMITEM | Entero |
@@ -901,7 +902,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FX_TIPO | Texto(10) |
 | 2 | FX_CODIGO | Texto(50) |
-| 3 | FX_VISIBLE | Entero corto |
+| 3 | FX_VISIBLE | Lógico |
 | 4 | FX_ESTADISTICA | Blob |
 | 5 | FX_COSTOS | Blob |
 | 6 | FX_EXISTENCIAPEDIDO | Número (moneda) |
@@ -913,7 +914,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FX_COSTOINICIALINV | Número (moneda) |
 | 13 | FX_EXISTENCIADETALLADA | Número (moneda) |
 | 14 | FX_COSTODETALLADO | Número (moneda) |
-| 15 | FX_HASOPERATIONS | Entero corto |
+| 15 | FX_HASOPERATIONS | Lógico |
 | 16 | FX_LASTOPERATION | Blob |
 | 17 | FX_SALDO | Número (moneda) |
 | 18 | FX_SALDOMONEDAEXT | Número (moneda) |
@@ -937,17 +938,17 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FCF_TIPO | Lógico |
+| 1 | FCF_TIPO | Entero corto |
 | 2 | FCF_CLIENTE | Texto(30) |
 | 3 | FCF_CODIGOPRODUCTO | Texto(30) |
-| 4 | FCF_STATUS | Entero corto |
+| 4 | FCF_STATUS | Lógico |
 | 5 | FCF_CANTIDAD | Decimal (BCD) |
 | 6 | FCF_DESCRIPCION | Texto(40) |
 | 7 | FCF_CUOTAS | Entero |
 | 8 | FCF_PRECIO | Entero |
-| 9 | FCF_VISIBLE | Entero corto |
+| 9 | FCF_VISIBLE | Lógico |
 | 10 | FCF_CUOTASAPLICADAS | Entero |
-| 11 | FCF_EDITPRECIO | Entero corto |
+| 11 | FCF_EDITPRECIO | Lógico |
 | 12 | FCF_LINEA | Entero |
 | 13 | BASE_AUTOINCREMENT | Autoincremento |
 | 14 | FCF_AUTORIZADO | Texto(30) |
@@ -962,7 +963,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FX_TIPO | Texto(10) |
 | 2 | FX_CODIGO | Texto(50) |
-| 3 | FX_VISIBLE | Entero corto |
+| 3 | FX_VISIBLE | Lógico |
 | 4 | FX_ESTADISTICA | Blob |
 | 5 | FX_COSTOS | Blob |
 | 6 | FX_EXISTENCIAPEDIDO | Número (moneda) |
@@ -974,7 +975,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FX_COSTOINICIALINV | Número (moneda) |
 | 13 | FX_EXISTENCIADETALLADA | Número (moneda) |
 | 14 | FX_COSTODETALLADO | Número (moneda) |
-| 15 | FX_HASOPERATION | Entero corto |
+| 15 | FX_HASOPERATION | Lógico |
 | 16 | FX_LASTOPERATION | Blob |
 | 17 | FX_SALDO | Número (moneda) |
 | 18 | FX_SALDOMONEDAEXT | Número (moneda) |
@@ -1001,9 +1002,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 3 | FI_CATEGORIA | Texto(30) |
 | 4 | FI_DESCRIPCIONDETALLADA | Memo |
 | 5 | FI_VENDEDOR | Texto(30) |
-| 6 | FI_STATUS | Entero corto |
+| 6 | FI_STATUS | Lógico |
 | 7 | FI_UNIDAD | Texto(30) |
-| 8 | FI_TIPOCODIGOBARRA | Lógico |
+| 8 | FI_TIPOCODIGOBARRA | Entero corto |
 | 9 | FI_IMAGEN | Gráfico |
 | 10 | FI_SUSTITUTO1 | Texto(30) |
 | 11 | FI_SUSTITUTO2 | Texto(30) |
@@ -1014,33 +1015,33 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FI_FACTORCONVERSION | Número (moneda) |
 | 17 | FI_UNDEXISTENCIA2 | Texto(30) |
 | 18 | FI_PUESTO | Texto(30) |
-| 19 | FI_SUJETOACOMISION | Entero corto |
+| 19 | FI_SUJETOACOMISION | Lógico |
 | 20 | FI_MONTOCOMISION | Número (moneda) |
-| 21 | FI_CUENTASCONTABLES | Lógico |
+| 21 | FI_CUENTASCONTABLES | Entero corto |
 | 22 | FI_PESOPRODUCTO | Número (moneda) |
-| 23 | FI_DIASDEREPOSICION | Lógico |
-| 24 | FI_PRESENTACION | Lógico |
+| 23 | FI_DIASDEREPOSICION | Entero corto |
+| 24 | FI_PRESENTACION | Entero corto |
 | 25 | FI_GARANTIA | Entero |
 | 26 | FI_SUSTITUTO4 | Texto(30) |
 | 27 | FI_SUSTITUTO5 | Texto(30) |
-| 28 | FI_MONTOCOMISIONP | Entero corto |
-| 29 | FI_DEPOSITOS | Entero corto |
-| 30 | FI_OFERTAS | Entero corto |
-| 31 | FI_VENCIMIENTOS | Entero corto |
+| 28 | FI_MONTOCOMISIONP | Lógico |
+| 29 | FI_DEPOSITOS | Lógico |
+| 30 | FI_OFERTAS | Lógico |
+| 31 | FI_VENCIMIENTOS | Lógico |
 | 32 | FI_CLASIFICACION | Entero |
 | 33 | FI_MANEJOINVENTARIO | Entero |
-| 34 | FI_SERIALES | Entero corto |
+| 34 | FI_SERIALES | Lógico |
 | 35 | FI_CREACION | Fecha |
 | 36 | FI_INVENTARIOINICIALUNIDADES | Número (moneda) |
 | 37 | FI_INVENTARIOINICIALCOSTO | Número (moneda) |
 | 38 | FI_CAPACIDAD | Número (moneda) |
-| 39 | FI_EXISTDECIMAL | Entero corto |
-| 40 | FI_COMPUESTOSERIALES | Entero corto |
+| 39 | FI_EXISTDECIMAL | Lógico |
+| 40 | FI_COMPUESTOSERIALES | Lógico |
 | 41 | FI_VENDEDORFIJO | Texto(30) |
-| 42 | FI_VENDEDORFIJOACTIVO | Entero corto |
+| 42 | FI_VENDEDORFIJOACTIVO | Lógico |
 | 43 | FI_MODELO | Texto(50) |
 | 44 | FI_SUBCATEGORIA | Texto(50) |
-| 45 | FI_PESOAFECTACOSTO | Entero corto |
+| 45 | FI_PESOAFECTACOSTO | Lógico |
 | 46 | FI_IMPRESORA | Texto(50) |
 | 47 | BASE_AUTOINCREMENT | Autoincremento |
 | 48 | FI_ZEXTRA1 | Número (moneda) |
@@ -1049,28 +1050,28 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 51 | FI_ZEXTRA4 | Número (moneda) |
 | 52 | FI_ZEXTRA5 | Número (moneda) |
 | 53 | FI_ZEXTRA6 | Número (moneda) |
-| 54 | FI_ZEXTRA1VENTA | Entero corto |
-| 55 | FI_ZEXTRA2VENTA | Entero corto |
-| 56 | FI_ZEXTRA3VENTA | Entero corto |
-| 57 | FI_ZEXTRA4VENTA | Entero corto |
-| 58 | FI_ZEXTRA5VENTA | Entero corto |
-| 59 | FI_ZEXTRA6VENTA | Entero corto |
-| 60 | FI_ZEXTRA1VENTAMOD | Entero corto |
-| 61 | FI_ZEXTRA2VENTAMOD | Entero corto |
-| 62 | FI_ZEXTRA3VENTAMOD | Entero corto |
-| 63 | FI_ZEXTRA4VENTAMOD | Entero corto |
-| 64 | FI_ZEXTRA5VENTAMOD | Entero corto |
-| 65 | FI_ZEXTRA6VENTAMOD | Entero corto |
-| 66 | FI_INTERNET | Entero corto |
-| 67 | FI_BALANZA | Entero corto |
-| 68 | FI_CODIGOBARRA | Entero corto |
-| 69 | FI_PRECIOLISTA | Entero corto |
+| 54 | FI_ZEXTRA1VENTA | Lógico |
+| 55 | FI_ZEXTRA2VENTA | Lógico |
+| 56 | FI_ZEXTRA3VENTA | Lógico |
+| 57 | FI_ZEXTRA4VENTA | Lógico |
+| 58 | FI_ZEXTRA5VENTA | Lógico |
+| 59 | FI_ZEXTRA6VENTA | Lógico |
+| 60 | FI_ZEXTRA1VENTAMOD | Lógico |
+| 61 | FI_ZEXTRA2VENTAMOD | Lógico |
+| 62 | FI_ZEXTRA3VENTAMOD | Lógico |
+| 63 | FI_ZEXTRA4VENTAMOD | Lógico |
+| 64 | FI_ZEXTRA5VENTAMOD | Lógico |
+| 65 | FI_ZEXTRA6VENTAMOD | Lógico |
+| 66 | FI_INTERNET | Lógico |
+| 67 | FI_BALANZA | Lógico |
+| 68 | FI_CODIGOBARRA | Lógico |
+| 69 | FI_PRECIOLISTA | Lógico |
 | 70 | ZZCAMPO_001 | Texto(60) |
 | 71 | FI_APROVECHAPORC | Número (moneda) |
-| 72 | CONATEL | Entero corto |
-| 73 | ZZCAMPO_002 | Entero corto |
+| 72 | CONATEL | Lógico |
+| 73 | ZZCAMPO_002 | Lógico |
 | 74 | FI_ARANCEL | Texto(30) |
-| 75 | FI_POSENTREGA | Entero corto |
+| 75 | FI_POSENTREGA | Lógico |
 | 76 | FI_CARGOSEXTRAS | Texto(250) |
 
 ## GoodSinventario
@@ -1084,9 +1085,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 3 | FI_CATEGORIA | Texto(30) |
 | 4 | FI_DESCRIPCIONDETALLADA | Memo |
 | 5 | FI_VENDEDOR | Texto(30) |
-| 6 | FI_STATUS | Entero corto |
+| 6 | FI_STATUS | Lógico |
 | 7 | FI_UNIDAD | Texto(30) |
-| 8 | FI_TIPOCODIGOBARRA | Lógico |
+| 8 | FI_TIPOCODIGOBARRA | Entero corto |
 | 9 | FI_IMAGEN | Gráfico |
 | 10 | FI_SUSTITUTO1 | Texto(30) |
 | 11 | FI_SUSTITUTO2 | Texto(30) |
@@ -1097,33 +1098,33 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FI_FACTORCONVERSION | Número (moneda) |
 | 17 | FI_UNDEXISTENCIA2 | Texto(30) |
 | 18 | FI_PUESTO | Texto(30) |
-| 19 | FI_SUJETOACOMISION | Entero corto |
+| 19 | FI_SUJETOACOMISION | Lógico |
 | 20 | FI_MONTOCOMISION | Número (moneda) |
-| 21 | FI_CUENTASCONTABLES | Lógico |
+| 21 | FI_CUENTASCONTABLES | Entero corto |
 | 22 | FI_PESOPRODUCTO | Número (moneda) |
-| 23 | FI_DIASDEREPOSICION | Lógico |
-| 24 | FI_PRESENTACION | Lógico |
+| 23 | FI_DIASDEREPOSICION | Entero corto |
+| 24 | FI_PRESENTACION | Entero corto |
 | 25 | FI_GARANTIA | Entero |
 | 26 | FI_SUSTITUTO4 | Texto(30) |
 | 27 | FI_SUSTITUTO5 | Texto(30) |
-| 28 | FI_MONTOCOMISIONP | Entero corto |
-| 29 | FI_DEPOSITOS | Entero corto |
-| 30 | FI_OFERTAS | Entero corto |
-| 31 | FI_VENCIMIENTOS | Entero corto |
+| 28 | FI_MONTOCOMISIONP | Lógico |
+| 29 | FI_DEPOSITOS | Lógico |
+| 30 | FI_OFERTAS | Lógico |
+| 31 | FI_VENCIMIENTOS | Lógico |
 | 32 | FI_CLASIFICACION | Entero |
 | 33 | FI_MANEJOINVENTARIO | Entero |
-| 34 | FI_SERIALES | Entero corto |
+| 34 | FI_SERIALES | Lógico |
 | 35 | FI_CREACION | Fecha |
 | 36 | FI_INVENTARIOINICIALUNIDADES | Número (moneda) |
 | 37 | FI_INVENTARIOINICIALCOSTO | Número (moneda) |
 | 38 | FI_CAPACIDAD | Número (moneda) |
-| 39 | FI_EXISTDECIMAL | Entero corto |
-| 40 | FI_COMPUESTOSERIALES | Entero corto |
+| 39 | FI_EXISTDECIMAL | Lógico |
+| 40 | FI_COMPUESTOSERIALES | Lógico |
 | 41 | FI_VENDEDORFIJO | Texto(30) |
-| 42 | FI_VENDEDORFIJOACTIVO | Entero corto |
+| 42 | FI_VENDEDORFIJOACTIVO | Lógico |
 | 43 | FI_MODELO | Texto(50) |
 | 44 | FI_SUBCATEGORIA | Texto(50) |
-| 45 | FI_PESOAFECTACOSTO | Entero corto |
+| 45 | FI_PESOAFECTACOSTO | Lógico |
 | 46 | FI_IMPRESORA | Texto(50) |
 | 47 | BASE_AUTOINCREMENT | Autoincremento |
 | 48 | FI_ZEXTRA1 | Número (moneda) |
@@ -1132,28 +1133,28 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 51 | FI_ZEXTRA4 | Número (moneda) |
 | 52 | FI_ZEXTRA5 | Número (moneda) |
 | 53 | FI_ZEXTRA6 | Número (moneda) |
-| 54 | FI_ZEXTRA1VENTA | Entero corto |
-| 55 | FI_ZEXTRA2VENTA | Entero corto |
-| 56 | FI_ZEXTRA3VENTA | Entero corto |
-| 57 | FI_ZEXTRA4VENTA | Entero corto |
-| 58 | FI_ZEXTRA5VENTA | Entero corto |
-| 59 | FI_ZEXTRA6VENTA | Entero corto |
-| 60 | FI_ZEXTRA1VENTAMOD | Entero corto |
-| 61 | FI_ZEXTRA2VENTAMOD | Entero corto |
-| 62 | FI_ZEXTRA3VENTAMOD | Entero corto |
-| 63 | FI_ZEXTRA4VENTAMOD | Entero corto |
-| 64 | FI_ZEXTRA5VENTAMOD | Entero corto |
-| 65 | FI_ZEXTRA6VENTAMOD | Entero corto |
-| 66 | FI_INTERNET | Entero corto |
-| 67 | FI_BALANZA | Entero corto |
-| 68 | FI_CODIGOBARRA | Entero corto |
-| 69 | FI_PRECIOLISTA | Entero corto |
+| 54 | FI_ZEXTRA1VENTA | Lógico |
+| 55 | FI_ZEXTRA2VENTA | Lógico |
+| 56 | FI_ZEXTRA3VENTA | Lógico |
+| 57 | FI_ZEXTRA4VENTA | Lógico |
+| 58 | FI_ZEXTRA5VENTA | Lógico |
+| 59 | FI_ZEXTRA6VENTA | Lógico |
+| 60 | FI_ZEXTRA1VENTAMOD | Lógico |
+| 61 | FI_ZEXTRA2VENTAMOD | Lógico |
+| 62 | FI_ZEXTRA3VENTAMOD | Lógico |
+| 63 | FI_ZEXTRA4VENTAMOD | Lógico |
+| 64 | FI_ZEXTRA5VENTAMOD | Lógico |
+| 65 | FI_ZEXTRA6VENTAMOD | Lógico |
+| 66 | FI_INTERNET | Lógico |
+| 67 | FI_BALANZA | Lógico |
+| 68 | FI_CODIGOBARRA | Lógico |
+| 69 | FI_PRECIOLISTA | Lógico |
 | 70 | ZZCAMPO_001 | Texto(60) |
 | 71 | FI_APROVECHAPORC | Número (moneda) |
-| 72 | CONATEL | Entero corto |
-| 73 | ZZCAMPO_002 | Entero corto |
+| 72 | CONATEL | Lógico |
+| 73 | ZZCAMPO_002 | Lógico |
 | 74 | FI_ARANCEL | Texto(30) |
-| 75 | FI_POSENTREGA | Entero corto |
+| 75 | FI_POSENTREGA | Lógico |
 
 ## SDetalleCompra
 
@@ -1171,35 +1172,35 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FDI_LINEAORIGEN | Entero |
 | 9 | FDI_CLASIFICACION | Entero |
 | 10 | FDI_STATUS | Entero |
-| 11 | FDI_VISIBLE | Entero corto |
+| 11 | FDI_VISIBLE | Lógico |
 | 12 | FDI_COSTO | Número (moneda) |
 | 13 | FDI_CANTIDAD | Número |
 | 14 | FDI_CANTIDADPENDIENTE | Número |
 | 15 | FDI_LOTE | Texto(100) |
 | 16 | FDI_LOTERANDOM | Entero |
-| 17 | FDI_NEWLOTE | Entero corto |
+| 17 | FDI_NEWLOTE | Lógico |
 | 18 | FDI_DEPOSITOSOURCE | Entero |
 | 19 | FDI_DEPOSITOTARGET | Entero |
 | 20 | FDI_OPERACION_AUTOINCREMENT | Entero |
-| 21 | FDI_DECIMALES | Entero corto |
-| 22 | FDI_DECIMALESPEN | Entero corto |
+| 21 | FDI_DECIMALES | Lógico |
+| 22 | FDI_DECIMALESPEN | Lógico |
 | 23 | FDI_SERIALNUMBER | Entero |
-| 24 | FDI_USASERIALES | Entero corto |
-| 25 | FDI_USADEPOSITOS | Entero corto |
+| 24 | FDI_USASERIALES | Lógico |
+| 25 | FDI_USADEPOSITOS | Lógico |
 | 26 | FDI_COSTOOPERACION | Número (moneda) |
 | 27 | FDI_MEMODETALLE | Memo |
 | 28 | FDI_MONEDA | Entero |
 | 29 | FDI_FACTORCAMBIO | Número |
 | 30 | FDI_DETALLECOSTOSIMPORTACION | Blob |
 | 31 | FDI_DETALLEPLANILLAIMPORTACION | Blob |
-| 32 | FDI_EXISTEDETALLEIMPORTACION | Entero corto |
-| 33 | FDI_EXISTEDETALLEDECOSTOS | Entero corto |
+| 32 | FDI_EXISTEDETALLEIMPORTACION | Lógico |
+| 33 | FDI_EXISTEDETALLEDECOSTOS | Lógico |
 | 34 | FDI_ALICUOTAFLETEOTROS | Número (moneda) |
 | 35 | FDI_IMPUESTO1 | Número (moneda) |
-| 36 | FDI_PORCENTIMPUESTO1 | Entero corto |
+| 36 | FDI_PORCENTIMPUESTO1 | Lógico |
 | 37 | FDI_MONTOIMPUESTO1 | Número (moneda) |
 | 38 | FDI_IMPUESTO2 | Número (moneda) |
-| 39 | FDI_PORCENTIMPUESTO2 | Entero corto |
+| 39 | FDI_PORCENTIMPUESTO2 | Lógico |
 | 40 | FDI_MONTOIMPUESTO2 | Número (moneda) |
 | 41 | FDI_ORIGENPRICE | Entero |
 | 42 | FDI_PORCENTDESCPARCIAL | Número (moneda) |
@@ -1209,19 +1210,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 46 | FDI_PRECIODEVENTA | Número (moneda) |
 | 47 | FDI_ROUNDDESCTPARCIAL | Entero |
 | 48 | FDI_COMISIONFIJA | Número (moneda) |
-| 49 | FDI_COMISIONFIJAP | Entero corto |
+| 49 | FDI_COMISIONFIJAP | Lógico |
 | 50 | FDI_UNDDESCARGA | Número (moneda) |
 | 51 | FDI_UNDCAPACIDAD | Número (moneda) |
-| 52 | FDI_UNDDETALLADA | Entero corto |
+| 52 | FDI_UNDDETALLADA | Lógico |
 | 53 | FDI_INDEXPRICES | Entero |
-| 54 | FDI_PARTESUSANSERIALES | Entero corto |
+| 54 | FDI_PARTESUSANSERIALES | Lógico |
 | 55 | FDI_COSTODEVENTAS | Número (moneda) |
 | 56 | FDI_DESCRIPCIONOFERTA | Texto(100) |
 | 57 | FDI_VENDEDORASIGNADO | Texto(50) |
 | 58 | FDI_MONTOCOMISION | Número (moneda) |
 | 59 | FDI_PRECIOBASECOMISION | Número (moneda) |
-| 60 | FDI_COMISIONBLOQUEADA | Entero corto |
-| 61 | FDI_COMISIONYAPAGADA | Entero corto |
+| 60 | FDI_COMISIONBLOQUEADA | Lógico |
+| 61 | FDI_COMISIONYAPAGADA | Lógico |
 | 62 | FDI_DOCUMENTOLIBERACION | Texto(20) |
 | 63 | FDI_TIPODECOMISION | Entero |
 | 64 | FDI_PRICEFORCOMISION | Entero |
@@ -1229,20 +1230,20 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 66 | FDI_USER | Entero |
 | 67 | FDI_PORCENTDESCUENTO1 | Número (moneda) |
 | 68 | FDI_PORCENTDESCUENTO2 | Número (moneda) |
-| 69 | FDI_COSTOSUPDATE | Entero corto |
+| 69 | FDI_COSTOSUPDATE | Lógico |
 | 70 | BASE_AUTOINCREMENT | Autoincremento |
 | 71 | FDI_TOTALPESO | Número (moneda) |
 | 72 | FDI_CTOCOSTO | Entero |
 | 73 | FDI_AUTORIZADO | Texto(10) |
-| 74 | FDI_MARKPERIODO | Entero corto |
+| 74 | FDI_MARKPERIODO | Lógico |
 | 75 | FDI_CTOCOSTOSTR | Texto(30) |
 | 76 | FDI_COSTOACTUALNACIONAL | Número (moneda) |
 | 77 | FDI_COSTOACTUALEXT | Número (moneda) |
 | 78 | FDI_PREFIXINVENTARIO | Texto(10) |
 | 79 | FDI_COSTOAJUSTADO | Número (moneda) |
 | 80 | FDI_FECHALIBRO | Fecha |
-| 81 | FDI_TIPODOCUMENTOORIGEN | Lógico |
-| 82 | FDI_STATUSDOCUMENTOORIGEN | Lógico |
+| 81 | FDI_TIPODOCUMENTOORIGEN | Entero corto |
+| 82 | FDI_STATUSDOCUMENTOORIGEN | Entero corto |
 | 83 | FDI_CTDDEVUELTA | Número |
 
 ## SFixedOrigen0001
@@ -1253,7 +1254,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FX_TIPO | Texto(10) |
 | 2 | FX_CODIGO | Texto(50) |
-| 3 | FX_VISIBLE | Entero corto |
+| 3 | FX_VISIBLE | Lógico |
 | 4 | FX_ESTADISTICA | Blob |
 | 5 | FX_COSTOS | Blob |
 | 6 | FX_EXISTENCIAPEDIDO | Número (moneda) |
@@ -1265,7 +1266,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FX_COSTOINICIALINV | Número (moneda) |
 | 13 | FX_EXISTENCIADETALLADA | Número (moneda) |
 | 14 | FX_COSTODETALLADO | Número (moneda) |
-| 15 | FX_HASOPERATION | Entero corto |
+| 15 | FX_HASOPERATION | Lógico |
 | 16 | FX_LASTOPERATION | Blob |
 | 17 | FX_SALDO | Número (moneda) |
 | 18 | FX_SALDOMONEDAEXT | Número (moneda) |
@@ -1334,14 +1335,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FIC_CODEITEM | Texto(50) |
-| 2 | FIC_PERCIBIDO | Entero corto |
-| 3 | FIC_IMP01ACTIVO | Entero corto |
-| 4 | FIC_IMP01PORCENT | Entero corto |
-| 5 | FIC_IMP01EXENTO | Entero corto |
+| 2 | FIC_PERCIBIDO | Lógico |
+| 3 | FIC_IMP01ACTIVO | Lógico |
+| 4 | FIC_IMP01PORCENT | Lógico |
+| 5 | FIC_IMP01EXENTO | Lógico |
 | 6 | FIC_IMP01MONTO | Número |
-| 7 | FIC_IMP02ACTIVO | Entero corto |
-| 8 | FIC_IMP02PORCENT | Entero corto |
-| 9 | FIC_IMP02EXENTO | Entero corto |
+| 7 | FIC_IMP02ACTIVO | Lógico |
+| 8 | FIC_IMP02PORCENT | Lógico |
+| 9 | FIC_IMP02EXENTO | Lógico |
 | 10 | FIC_IMP02MONTO | Número |
 | 11 | FIC_COSTOANTBOLIVARES | Número |
 | 12 | FIC_COSTOACTBOLIVARES | Número |
@@ -1350,66 +1351,66 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 15 | FIC_COSTOACTEXTRANJERO | Número |
 | 16 | FIC_COSTOPROMEDIOEXTRANJERO | Número |
 | 17 | FIC_COSTOREFERENCIA | Número |
-| 18 | FIC_P01PORCENTUTILIDAD | Entero corto |
+| 18 | FIC_P01PORCENTUTILIDAD | Lógico |
 | 19 | FIC_P01UTILIDAD | Número |
 | 20 | FIC_P01PRECIOSINIMPUESTO | Número |
 | 21 | FIC_P01IMTOIMPUESTO01 | Número |
 | 22 | FIC_P01IMTOIMPUESTO02 | Número |
 | 23 | FIC_P01IPRECIOTOTAL | Número |
-| 24 | FIC_P01PORCENTUTILIDADEXT | Entero corto |
+| 24 | FIC_P01PORCENTUTILIDADEXT | Lógico |
 | 25 | FIC_P01UTILIDADEXT | Número |
 | 26 | FIC_P01PRECIOTOTALEXT | Número |
-| 27 | FIC_P01TIPOROUND | Lógico |
-| 28 | FIC_P02PORCENTUTILIDAD | Entero corto |
+| 27 | FIC_P01TIPOROUND | Entero corto |
+| 28 | FIC_P02PORCENTUTILIDAD | Lógico |
 | 29 | FIC_P02UTILIDAD | Número |
 | 30 | FIC_P02PRECIOSINIMPUESTO | Número |
 | 31 | FIC_P02IMTOIMPUESTO01 | Número |
 | 32 | FIC_P02IMTOIMPUESTO02 | Número |
 | 33 | FIC_P02IPRECIOTOTAL | Número |
-| 34 | FIC_P02PORCENTUTILIDADEXT | Entero corto |
+| 34 | FIC_P02PORCENTUTILIDADEXT | Lógico |
 | 35 | FIC_P02UTILIDADEXT | Número |
 | 36 | FIC_P02PRECIOTOTALEXT | Número |
-| 37 | FIC_P02TIPOROUND | Lógico |
-| 38 | FIC_P03PORCENTUTILIDAD | Entero corto |
+| 37 | FIC_P02TIPOROUND | Entero corto |
+| 38 | FIC_P03PORCENTUTILIDAD | Lógico |
 | 39 | FIC_P03UTILIDAD | Número |
 | 40 | FIC_P03PRECIOSINIMPUESTO | Número |
 | 41 | FIC_P03IMTOIMPUESTO01 | Número |
 | 42 | FIC_P03IMTOIMPUESTO02 | Número |
 | 43 | FIC_P03IPRECIOTOTAL | Número |
-| 44 | FIC_P03PORCENTUTILIDADEXT | Entero corto |
+| 44 | FIC_P03PORCENTUTILIDADEXT | Lógico |
 | 45 | FIC_P03UTILIDADEXT | Número |
 | 46 | FIC_P03PRECIOTOTALEXT | Número |
-| 47 | FIC_P03TIPOROUND | Lógico |
-| 48 | FIC_P04PORCENTUTILIDAD | Entero corto |
+| 47 | FIC_P03TIPOROUND | Entero corto |
+| 48 | FIC_P04PORCENTUTILIDAD | Lógico |
 | 49 | FIC_P04UTILIDAD | Número |
 | 50 | FIC_P04PRECIOSINIMPUESTO | Número |
 | 51 | FIC_P04IMTOIMPUESTO01 | Número |
 | 52 | FIC_P04IMTOIMPUESTO02 | Número |
 | 53 | FIC_P04IPRECIOTOTAL | Número |
-| 54 | FIC_P04PORCENTUTILIDADEXT | Entero corto |
+| 54 | FIC_P04PORCENTUTILIDADEXT | Lógico |
 | 55 | FIC_P04UTILIDADEXT | Número |
 | 56 | FIC_P04PRECIOTOTALEXT | Número |
-| 57 | FIC_P04TIPOROUND | Lógico |
-| 58 | FIC_P05PORCENTUTILIDAD | Entero corto |
+| 57 | FIC_P04TIPOROUND | Entero corto |
+| 58 | FIC_P05PORCENTUTILIDAD | Lógico |
 | 59 | FIC_P05UTILIDAD | Número |
 | 60 | FIC_P05PRECIOSINIMPUESTO | Número |
 | 61 | FIC_P05IMTOIMPUESTO01 | Número |
 | 62 | FIC_P05IMTOIMPUESTO02 | Número |
 | 63 | FIC_P05IPRECIOTOTAL | Número |
-| 64 | FIC_P05PORCENTUTILIDADEXT | Entero corto |
+| 64 | FIC_P05PORCENTUTILIDADEXT | Lógico |
 | 65 | FIC_P05UTILIDADEXT | Número |
 | 66 | FIC_P05PRECIOTOTALEXT | Número |
-| 67 | FIC_P05TIPOROUND | Lógico |
-| 68 | FIC_P06PORCENTUTILIDAD | Entero corto |
+| 67 | FIC_P05TIPOROUND | Entero corto |
+| 68 | FIC_P06PORCENTUTILIDAD | Lógico |
 | 69 | FIC_P06UTILIDAD | Número |
 | 70 | FIC_P06PRECIOSINIMPUESTO | Número |
 | 71 | FIC_P06IMTOIMPUESTO01 | Número |
 | 72 | FIC_P06IMTOIMPUESTO02 | Número |
 | 73 | FIC_P06IPRECIOTOTAL | Número |
-| 74 | FIC_P06PORCENTUTILIDADEXT | Entero corto |
+| 74 | FIC_P06PORCENTUTILIDADEXT | Lógico |
 | 75 | FIC_P06UTILIDADEXT | Número |
 | 76 | FIC_P06PRECIOTOTALEXT | Número |
-| 77 | FIC_P06TIPOROUND | Lógico |
+| 77 | FIC_P06TIPOROUND | Entero corto |
 
 ## Sdepositos
 
@@ -1419,7 +1420,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FDP_CODIGO | Autoincremento |
 | 2 | FDP_DESCRIPCION | Texto(200) |
-| 3 | FDP_STATUS | Entero corto |
+| 3 | FDP_STATUS | Lógico |
 | 4 | FDP_DESCRIPCIONDETALLADA | Memo |
 | 5 | FDP_RESPONSABLE | Texto(80) |
 | 6 | BASE_AUTOINCREMENT | Autoincremento |
@@ -1429,7 +1430,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 10 | ZZCAMPO_002 | Memo |
 | 11 | ZZCAMPO_003 | Texto(60) |
 | 12 | ZZCAMPO_004 | Texto(60) |
-| 13 | ZZCAMPO_005 | Entero corto |
+| 13 | ZZCAMPO_005 | Lógico |
 | 14 | ZZCAMPO_006 | Fecha y hora |
 | 15 | ZZCAMPO_007 | Texto(100) |
 
@@ -1441,7 +1442,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FX_TIPO | Texto(10) |
 | 2 | FX_CODIGO | Texto(50) |
-| 3 | FX_VISIBLE | Entero corto |
+| 3 | FX_VISIBLE | Lógico |
 | 4 | FX_ESTADISTICA | Blob |
 | 5 | FX_COSTOS | Blob |
 | 6 | FX_EXISTENCIAPEDIDO | Número (moneda) |
@@ -1453,7 +1454,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FX_COSTOINICIALINV | Número (moneda) |
 | 13 | FX_EXISTENCIADETALLADA | Número (moneda) |
 | 14 | FX_COSTODETALLADO | Número (moneda) |
-| 15 | FX_HASOPERATION | Entero corto |
+| 15 | FX_HASOPERATION | Lógico |
 | 16 | FX_LASTOPERATION | Blob |
 | 17 | FX_SALDO | Número (moneda) |
 | 18 | FX_SALDOMONEDAEXT | Número (moneda) |
@@ -1485,13 +1486,13 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FT_TIPO | Lógico |
+| 1 | FT_TIPO | Entero corto |
 | 2 | FT_CODIGOPRODUCTO | Texto(30) |
 | 3 | FT_CODIGODEPOSITO | Entero |
 | 4 | FT_LOTE | Texto(100) |
 | 5 | FT_LOTEAUTOINCREMENT | Entero |
 | 6 | FT_NOLINEA | Entero |
-| 7 | FT_STATUS | Lógico |
+| 7 | FT_STATUS | Entero corto |
 | 8 | FT_PUESTO | Texto(30) |
 | 9 | FT_EXISTENCIA | Número (moneda) |
 | 10 | FT_EXISTENCIADETALLADA | Número (moneda) |
@@ -1501,7 +1502,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 14 | FT_INVENTARIOINICIALBS | Número (moneda) |
 | 15 | FT_INVENTARIOINICIALUND | Número (moneda) |
 | 16 | FT_CTDTRANSITO | Número (moneda) |
-| 17 | FT_VISIBLE | Entero corto |
+| 17 | FT_VISIBLE | Lógico |
 | 18 | FT_CODEBARRA | Autoincremento |
 | 19 | FT_EXISTENCIAAJUSTE | Número |
 | 20 | BASE_AUTOINCREMENT | Autoincremento |
@@ -1515,7 +1516,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FTP_Tipo | Lógico |
+| 1 | FTP_Tipo | Entero corto |
 | 2 | FTP_CODEPRODUCTO | Texto(30) |
 | 3 | FTP_CODPROVEEDOR | Texto(30) |
 | 4 | FTP_FECHACOMPRA | Fecha y hora |
@@ -1545,9 +1546,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FCH_CLIENTE | Texto(30) |
-| 2 | FCH_TIPO | Lógico |
+| 2 | FCH_TIPO | Entero corto |
 | 3 | FCH_AUTOINCREMENT | Autoincremento |
-| 4 | FCH_ORIGEN | Lógico |
+| 4 | FCH_ORIGEN | Entero corto |
 | 5 | FCH_DOCUMENTO | Texto(15) |
 | 6 | FCH_NOTADEBITO | Texto(15) |
 | 7 | FCH_MONTOS | Número (moneda) |
@@ -1597,53 +1598,53 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 30 | IMPUESTO2 | Texto(10) |
 | 31 | MTO_IMPUESTO1 | Número (moneda) |
 | 32 | MTO_IMPUESTO2 | Número (moneda) |
-| 33 | ACTIVAR_IMPUESTO1 | Entero corto |
-| 34 | ACTIVAR_IMPUESTO2 | Entero corto |
-| 35 | SERIALES_POSTVENTA | Entero corto |
-| 36 | SUMARFLETEIMP1VENTAS | Entero corto |
-| 37 | SUMARFLETEIMP2VENTAS | Entero corto |
-| 38 | SUMARFLETEIMP1COMPRAS | Entero corto |
-| 39 | SUMARFLETEIMP2COMPRAS | Entero corto |
-| 40 | UTILIZARCTMOSVENTAS | Entero corto |
+| 33 | ACTIVAR_IMPUESTO1 | Lógico |
+| 34 | ACTIVAR_IMPUESTO2 | Lógico |
+| 35 | SERIALES_POSTVENTA | Lógico |
+| 36 | SUMARFLETEIMP1VENTAS | Lógico |
+| 37 | SUMARFLETEIMP2VENTAS | Lógico |
+| 38 | SUMARFLETEIMP1COMPRAS | Lógico |
+| 39 | SUMARFLETEIMP2COMPRAS | Lógico |
+| 40 | UTILIZARCTMOSVENTAS | Lógico |
 | 41 | TIEMPOCHEQUEUSUARIOS | Entero |
 | 42 | TIEMPOINACTIVOAPLICACION | Entero |
 | 43 | BLOQUEODEUSUARIOS | Entero |
-| 44 | APARIENCIA3D | Entero corto |
+| 44 | APARIENCIA3D | Lógico |
 | 45 | LONGITUDPASSWORD | Entero |
 | 46 | PORCPRONTOPAGO | Número (moneda) |
 | 47 | DIASPRONTOPAGO | Entero |
 | 48 | DECIMALESXDEFECTO | Entero |
-| 49 | SERIALES_POSTCOMPRA | Entero corto |
-| 50 | UTILIZARCTMOSCOMPRAS | Entero corto |
+| 49 | SERIALES_POSTCOMPRA | Lógico |
+| 50 | UTILIZARCTMOSCOMPRAS | Lógico |
 | 51 | REDONDEOVENTAS | Texto(4) |
 | 52 | REDONDEOCOMPRAS | Texto(4) |
 | 53 | MONEDA_DEFECTO | Texto(30) |
-| 54 | ACTIVAR_SOMBRA | Entero corto |
+| 54 | ACTIVAR_SOMBRA | Lógico |
 | 55 | NOMBRE_PRECIO1 | Texto(20) |
 | 56 | NOMBRE_PRECIO2 | Texto(20) |
 | 57 | NOMBRE_PRECIO3 | Texto(20) |
 | 58 | NOMBRE_PRECIO4 | Texto(20) |
 | 59 | NOMBRE_PRECIO5 | Texto(20) |
 | 60 | NOMBRE_PRECIO6 | Texto(20) |
-| 61 | MTO_IMPUESTO1P | Entero corto |
-| 62 | MTO_IMPUESTO2P | Entero corto |
-| 63 | PORCPRONTOPAGOP | Entero corto |
-| 64 | AUTOCODECATEGORIA | Entero corto |
-| 65 | FILLCODECATEGORIA | Entero corto |
-| 66 | AUTOCODEINVENTARIO | Entero corto |
-| 67 | FILLCODEINVENTARIO | Entero corto |
-| 68 | AUTOCODEZONA | Entero corto |
-| 69 | FILLCODEZONA | Entero corto |
-| 70 | AUTOCODECLIENTE | Entero corto |
-| 71 | FILLCODECLIENTE | Entero corto |
-| 72 | AUTOCODEVENDEDOR | Entero corto |
-| 73 | FILLCODEVENDEDOR | Entero corto |
-| 74 | AUTOCODEPROVEEDOR | Entero corto |
-| 75 | FILLCODEPROVEEDOR | Entero corto |
-| 76 | AUTOCODECONCEPTO | Entero corto |
-| 77 | FILLCODECONCEPTO | Entero corto |
-| 78 | AUTOCODEBENEFICIARIO | Entero corto |
-| 79 | FILLCODEBENEFICIARIO | Entero corto |
+| 61 | MTO_IMPUESTO1P | Lógico |
+| 62 | MTO_IMPUESTO2P | Lógico |
+| 63 | PORCPRONTOPAGOP | Lógico |
+| 64 | AUTOCODECATEGORIA | Lógico |
+| 65 | FILLCODECATEGORIA | Lógico |
+| 66 | AUTOCODEINVENTARIO | Lógico |
+| 67 | FILLCODEINVENTARIO | Lógico |
+| 68 | AUTOCODEZONA | Lógico |
+| 69 | FILLCODEZONA | Lógico |
+| 70 | AUTOCODECLIENTE | Lógico |
+| 71 | FILLCODECLIENTE | Lógico |
+| 72 | AUTOCODEVENDEDOR | Lógico |
+| 73 | FILLCODEVENDEDOR | Lógico |
+| 74 | AUTOCODEPROVEEDOR | Lógico |
+| 75 | FILLCODEPROVEEDOR | Lógico |
+| 76 | AUTOCODECONCEPTO | Lógico |
+| 77 | FILLCODECONCEPTO | Lógico |
+| 78 | AUTOCODEBENEFICIARIO | Lógico |
+| 79 | FILLCODEBENEFICIARIO | Lógico |
 | 80 | PRXCODECATEGORIA | Número |
 | 81 | PRXCODEINVENTARIO | Número |
 | 82 | PRXCODEZONAS | Número |
@@ -1657,7 +1658,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 90 | KEYAPARTADO | Texto(50) |
 | 91 | IDENTIDADFISCAL1 | Texto(50) |
 | 92 | IDENTIDADFISCAL2 | Texto(50) |
-| 93 | COMISIONVENTASAFTERCANCEL | Entero corto |
+| 93 | COMISIONVENTASAFTERCANCEL | Lógico |
 | 94 | FECHA_INICIOPERIODO | Fecha |
 | 95 | FECHA_FINALPERIODO | Fecha |
 | 96 | NAMEPERIODO | Texto(30) |
@@ -1668,11 +1669,11 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 101 | FECHA_ULTIMAFACTURA | Fecha |
 | 102 | MONTO_ULTIMAFACTURA | Número (moneda) |
 | 103 | CANTIDAD_ULTIMAFACTURA | Número (moneda) |
-| 104 | AJUSTEDETALLADO | Entero corto |
+| 104 | AJUSTEDETALLADO | Lógico |
 | 105 | IMP_DEBITOBANCARIO | Número |
-| 106 | UTILIDADENPORCENTAJE | Entero corto |
-| 107 | CERRARCUENTASXCOBRAR | Entero corto |
-| 108 | CERRARCUENTASXPAGAR | Entero corto |
+| 106 | UTILIDADENPORCENTAJE | Lógico |
+| 107 | CERRARCUENTASXCOBRAR | Lógico |
+| 108 | CERRARCUENTASXPAGAR | Lógico |
 | 109 | MESES_HISTORICO | Entero |
 | 110 | NAMEAUTORIZADOS | Texto(50) |
 | 111 | NAMEMATRICES | Texto(50) |
@@ -1696,28 +1697,28 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 129 | TIPOSERIE | Entero |
 | 130 | NO_ORDENSERVICIO | Entero |
 | 131 | NO_GUIADESPACHO | Entero |
-| 132 | SERIALESUNICOS | Entero corto |
-| 133 | SERIALESXDEPOSITO | Entero corto |
+| 132 | SERIALESUNICOS | Lógico |
+| 133 | SERIALESXDEPOSITO | Lógico |
 | 134 | NO_PEDIDOPENDIENTE | Entero |
-| 135 | NO_LOCKRECORD | Entero corto |
-| 136 | NO_USEESTADISTICAS | Entero corto |
+| 135 | NO_LOCKRECORD | Lógico |
+| 136 | NO_USEESTADISTICAS | Lógico |
 | 137 | MAXTRANSBANCO | Entero |
 | 138 | NO_GRUPOGASTO | Texto(10) |
 | 139 | ULTFECHACONTABINIT | Fecha |
 | 140 | ULTFECHACONTABFIN | Fecha |
-| 141 | FORMATOFECHA | Lógico |
+| 141 | FORMATOFECHA | Entero corto |
 | 142 | NO_RETENCIONPROVEEDOR | Entero |
 | 143 | NO_RETENCIONESPECIAL | Entero |
-| 144 | CONTRIBUYENTE_ESPECIAL | Entero corto |
+| 144 | CONTRIBUYENTE_ESPECIAL | Lógico |
 | 145 | CLASIFICACION_RETENCION | Texto(10) |
 | 146 | PORCENT_ESPECIAL | Número (moneda) |
 | 147 | NO_CONTROL | Entero |
-| 148 | UNASOLARETENCION | Entero corto |
+| 148 | UNASOLARETENCION | Lógico |
 | 149 | NO_CONSECUTIVO | Entero |
 | 150 | MODO_IVA | Texto(5) |
 | 151 | DECIMALES_CANTIDAD | Entero |
 | 152 | CLASIFICACION_RETENCION_CLIENT | Texto(10) |
-| 153 | ACTIVAR_CODIGOUNICO | Entero corto |
+| 153 | ACTIVAR_CODIGOUNICO | Lógico |
 | 154 | NAMENDCLIENTE | Texto(20) |
 | 155 | NAMENDPROVEEDOR | Texto(20) |
 | 156 | NAMENCCLIENTE | Texto(20) |
@@ -1726,31 +1727,31 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 159 | ABRENDPROVEEDOR | Texto(20) |
 | 160 | ABRENCCLIENTE | Texto(20) |
 | 161 | ABRENCPROVEEDOR | Texto(20) |
-| 162 | CIERRE_DONE | Entero corto |
+| 162 | CIERRE_DONE | Lógico |
 | 163 | TIPOCOSTO | Texto(10) |
 | 164 | VIGENCIA_CARNET | Entero |
-| 165 | ACTIVE_CUENTASC | Entero corto |
-| 166 | ACTIVE_CUENTASP | Entero corto |
+| 165 | ACTIVE_CUENTASC | Lógico |
+| 166 | ACTIVE_CUENTASP | Lógico |
 | 167 | MONEDA_REFERENCIA | Texto(30) |
-| 168 | REDONDEOIVA_VENTAS | Entero corto |
-| 169 | REDONDEOIVA_COMPRAS | Entero corto |
-| 170 | BLOCKAUTODROP | Entero corto |
+| 168 | REDONDEOIVA_VENTAS | Lógico |
+| 169 | REDONDEOIVA_COMPRAS | Lógico |
+| 170 | BLOCKAUTODROP | Lógico |
 | 171 | NAME_DETALLE | Texto(50) |
 | 172 | NO_RECIBOCAJACHICA | Entero |
 | 173 | NO_ORDENPAGO | Entero |
 | 174 | CLASIFICACION_CARGOS | Texto(10) |
 | 175 | CLASIFICACION_DESCARGOS | Texto(10) |
-| 176 | IGUALARCORRELATIVO | Entero corto |
-| 177 | MODORETENCIONVENTA | Entero corto |
-| 178 | MODORETENCIONCOMPRA | Entero corto |
+| 176 | IGUALARCORRELATIVO | Lógico |
+| 177 | MODORETENCIONVENTA | Lógico |
+| 178 | MODORETENCIONCOMPRA | Lógico |
 | 179 | NO_ORDENENSAMBLE | Entero |
 | 180 | DEPOSITO_ENSAMBLE | Texto(10) |
 | 181 | DEPOSITO_ENSAMBLETRANSITO | Texto(10) |
 | 182 | CLASIFICA_ENSAMBLECARGO | Texto(10) |
 | 183 | CLASIFICA_ENSAMBLEDESCARGO | Texto(10) |
 | 184 | CLASIFICA_ENSAMBLETRASLADO | Texto(10) |
-| 185 | IGUALARCORRELATIVOCOMPRA | Entero corto |
-| 186 | MOSTRARALLDEPOSITOS | Entero corto |
+| 185 | IGUALARCORRELATIVOCOMPRA | Lógico |
+| 186 | MOSTRARALLDEPOSITOS | Lógico |
 | 187 | NO_SOLCOTIZA | Entero |
 | 188 | UNIDAD_TRIBUTARIA | Número (moneda) |
 | 189 | ESTADO_NAME | Texto(50) |
@@ -1762,10 +1763,10 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 195 | TIPO_PERSONAJURIDICA | Texto(10) |
 | 196 | NO_CAUSACION | Entero |
 | 197 | NO_CAJACHICA | Entero |
-| 198 | TIPO_CONVENIOVALIDA | Lógico |
-| 199 | TIPO_CALCULOUTILIDAD | Lógico |
+| 198 | TIPO_CONVENIOVALIDA | Entero corto |
+| 199 | TIPO_CALCULOUTILIDAD | Entero corto |
 | 200 | NO_NOTAXRETENCIONCXP | Entero |
-| 201 | BUSQUEDA_ASTERISCO | Entero corto |
+| 201 | BUSQUEDA_ASTERISCO | Lógico |
 | 202 | DEPOSITO_ENSAMBLEDESTINO | Texto(10) |
 | 203 | MTO_DCTOIVA | Número |
 | 204 | MTO_TOPEDCTOIVA | Número |
@@ -1776,14 +1777,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 209 | UTILIZA_FACTOR3 | Texto(10) |
 | 210 | UTILIZA_FACTOR4 | Texto(10) |
 | 211 | UTILIZA_FACTOR5 | Texto(10) |
-| 212 | ACTIVAR_LIMITEDIVISAS | Entero corto |
-| 213 | IGTF_BASE | Lógico |
-| 214 | IGTF_CXC | Entero corto |
-| 215 | IGTF_CXP | Entero corto |
-| 216 | CARGOSPRONTOPAGO | Lógico |
-| 217 | PRECIOMORA | Lógico |
-| 218 | IGTF_COMPRAS | Entero corto |
-| 219 | IGTF_VENTAS | Entero corto |
+| 212 | ACTIVAR_LIMITEDIVISAS | Lógico |
+| 213 | IGTF_BASE | Entero corto |
+| 214 | IGTF_CXC | Lógico |
+| 215 | IGTF_CXP | Lógico |
+| 216 | CARGOSPRONTOPAGO | Entero corto |
+| 217 | PRECIOMORA | Entero corto |
+| 218 | IGTF_COMPRAS | Lógico |
+| 219 | IGTF_VENTAS | Lógico |
 
 ## Susuarios
 
@@ -1812,35 +1813,35 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FDI_LINEAORIGEN | Entero |
 | 9 | FDI_CLASIFICACION | Entero |
 | 10 | FDI_STATUS | Entero |
-| 11 | FDI_VISIBLE | Entero corto |
+| 11 | FDI_VISIBLE | Lógico |
 | 12 | FDI_COSTO | Número (moneda) |
 | 13 | FDI_CANTIDAD | Número |
 | 14 | FDI_CANTIDADPENDIENTE | Número |
 | 15 | FDI_LOTE | Texto(100) |
 | 16 | FDI_LOTERANDOM | Entero |
-| 17 | FDI_NEWLOTE | Entero corto |
+| 17 | FDI_NEWLOTE | Lógico |
 | 18 | FDI_DEPOSITOSOURCE | Entero |
 | 19 | FDI_DEPOSITOTARGET | Entero |
 | 20 | FDI_OPERACION_AUTOINCREMENT | Entero |
-| 21 | FDI_DECIMALES | Entero corto |
-| 22 | FDI_DECIMALESPEN | Entero corto |
+| 21 | FDI_DECIMALES | Lógico |
+| 22 | FDI_DECIMALESPEN | Lógico |
 | 23 | FDI_SERIALNUMBER | Entero |
-| 24 | FDI_USASERIALES | Entero corto |
-| 25 | FDI_USADEPOSITOS | Entero corto |
+| 24 | FDI_USASERIALES | Lógico |
+| 25 | FDI_USADEPOSITOS | Lógico |
 | 26 | FDI_COSTOOPERACION | Número (moneda) |
 | 27 | FDI_MEMODETALLE | Memo |
 | 28 | FDI_MONEDA | Entero |
 | 29 | FDI_FACTORCAMBIO | Número (moneda) |
 | 30 | FDI_DETALLECOSTOSIMPORTACION | Blob |
 | 31 | FDI_DETALLEPLANILLAIMPORTACION | Blob |
-| 32 | FDI_EXISTEDETALLEIMPORTACION | Entero corto |
-| 33 | FDI_EXISTEDETALLEDECOSTOS | Entero corto |
+| 32 | FDI_EXISTEDETALLEIMPORTACION | Lógico |
+| 33 | FDI_EXISTEDETALLEDECOSTOS | Lógico |
 | 34 | FDI_ALICUOTAFLETEOTROS | Número (moneda) |
 | 35 | FDI_IMPUESTO1 | Número (moneda) |
-| 36 | FDI_PORCENTIMPUESTO1 | Entero corto |
+| 36 | FDI_PORCENTIMPUESTO1 | Lógico |
 | 37 | FDI_MONTOIMPUESTO1 | Número (moneda) |
 | 38 | FDI_IMPUESTO2 | Número (moneda) |
-| 39 | FDI_PORCENTIMPUESTO2 | Entero corto |
+| 39 | FDI_PORCENTIMPUESTO2 | Lógico |
 | 40 | FDI_MONTOIMPUESTO2 | Número (moneda) |
 | 41 | FDI_ORIGENPRICE | Entero |
 | 42 | FDI_PORCENTDESCPARCIAL | Número (moneda) |
@@ -1850,19 +1851,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 46 | FDI_PRECIODEVENTA | Número (moneda) |
 | 47 | FDI_ROUNDDESCTPARCIAL | Entero |
 | 48 | FDI_COMISIONFIJA | Número (moneda) |
-| 49 | FDI_COMISIONFIJAP | Entero corto |
+| 49 | FDI_COMISIONFIJAP | Lógico |
 | 50 | FDI_UNDDESCARGA | Número (moneda) |
 | 51 | FDI_UNDCAPACIDAD | Número (moneda) |
-| 52 | FDI_UNDDETALLADA | Entero corto |
+| 52 | FDI_UNDDETALLADA | Lógico |
 | 53 | FDI_INDEXPRICES | Entero |
-| 54 | FDI_PARTESUSANSERIALES | Entero corto |
+| 54 | FDI_PARTESUSANSERIALES | Lógico |
 | 55 | FDI_COSTODEVENTAS | Número (moneda) |
 | 56 | FDI_DESCRIPCIONOFERTA | Texto(100) |
 | 57 | FDI_VENDEDORASIGNADO | Texto(50) |
 | 58 | FDI_MONTOCOMISION | Número (moneda) |
 | 59 | FDI_PRECIOBASECOMISION | Número (moneda) |
-| 60 | FDI_COMISIONBLOQUEADA | Entero corto |
-| 61 | FDI_COMISIONYAPAGADA | Entero corto |
+| 60 | FDI_COMISIONBLOQUEADA | Lógico |
+| 61 | FDI_COMISIONYAPAGADA | Lógico |
 | 62 | FDI_DOCUMENTOLIBERACION | Texto(20) |
 | 63 | FDI_TIPODECOMISION | Entero |
 | 64 | FDI_PRICEFORCOMISION | Entero |
@@ -1870,12 +1871,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 66 | FDI_USER | Entero |
 | 67 | FDI_PORCENTDESCUENTO1 | Número (moneda) |
 | 68 | FDI_PORCENTDESCUENTO2 | Número (moneda) |
-| 69 | FDI_COSTOSUPDATE | Entero corto |
+| 69 | FDI_COSTOSUPDATE | Lógico |
 | 70 | BASE_AUTOINCREMENT | Autoincremento |
 | 71 | FDI_TOTALPESO | Número (moneda) |
 | 72 | FDI_CTOCOSTO | Entero |
 | 73 | FDI_AUTORIZADO | Texto(10) |
-| 74 | FDI_MARKPERIODO | Entero corto |
+| 74 | FDI_MARKPERIODO | Lógico |
 | 75 | FDI_CTOCOSTOSTR | Texto(30) |
 | 76 | FDI_COSTOACTUALNACIONAL | Número (moneda) |
 | 77 | FDI_COSTOACTUALEXT | Número (moneda) |
@@ -1890,10 +1891,10 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FB_NOCUENTA | Texto(40) |
 | 2 | FB_DESCRIPCION | Texto(40) |
-| 3 | FB_TIPO | Lógico |
+| 3 | FB_TIPO | Entero corto |
 | 4 | FB_CODIGO | Texto(20) |
-| 5 | FB_STATUS | Entero corto |
-| 6 | FB_TIPOCUENTA | Lógico |
+| 5 | FB_STATUS | Lógico |
+| 6 | FB_TIPOCUENTA | Entero corto |
 | 7 | FB_DESCRIPCIONDETALLADA | Memo |
 | 8 | FB_SUCURSAL | Texto(40) |
 | 9 | FB_CONTACTO | Texto(20) |
@@ -1902,14 +1903,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FB_FAX | Texto(20) |
 | 13 | FB_EMAIL | Texto(20) |
 | 14 | FB_WEBSITE | Texto(40) |
-| 15 | FB_IMPRIMIRLOTE | Entero corto |
+| 15 | FB_IMPRIMIRLOTE | Lógico |
 | 16 | FB_FORMATOCHEQUES | Texto(40) |
 | 17 | FB_FORMATODEPOSITOS | Texto(40) |
 | 18 | FB_FORMATOSNDEBITOS | Texto(40) |
 | 19 | FB_FORMATOSNCREDITO | Texto(40) |
-| 20 | FB_IMPUESTO | Entero corto |
-| 21 | FB_TIPOENDOSO | Entero corto |
-| 22 | FB_IMPRIMIRCOMP | Entero corto |
+| 20 | FB_IMPUESTO | Lógico |
+| 21 | FB_TIPOENDOSO | Lógico |
+| 22 | FB_IMPRIMIRCOMP | Lógico |
 | 23 | FB_MONEDA | Texto(40) |
 | 24 | BASE_AUTOINCREMENT | Autoincremento |
 | 25 | FB_CUENTABANCO | Texto(30) |
@@ -1922,7 +1923,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 32 | FB_CONCEPTOCOMISION2 | Texto(30) |
 | 33 | FB_CONCEPTOCOMISION3 | Texto(30) |
 | 34 | FB_CONCEPTODEBITO | Texto(30) |
-| 35 | FB_HIDECAJA | Entero corto |
+| 35 | FB_HIDECAJA | Lógico |
 | 36 | FB_CUENTACAJA | Texto(30) |
 | 37 | FB_CONCEPTOCAJA | Texto(30) |
 | 38 | FB_CUENTAVENTAS | Texto(30) |
@@ -1948,24 +1949,24 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FD_CODIGO | Texto(30) |
 | 2 | FD_DESCRIPCION | Texto(40) |
 | 3 | FD_DESCRIPCIONDETALLADA | Memo |
-| 4 | FD_STATUS | Entero corto |
+| 4 | FD_STATUS | Lógico |
 | 5 | FD_PORCENTAJEUTILIDAD1 | Decimal (BCD) |
 | 6 | FD_PORCENTAJEUTILIDAD2 | Decimal (BCD) |
 | 7 | FD_PORCENTAJEUTILIDAD3 | Decimal (BCD) |
 | 8 | FD_PORCENTAJEUTILIDAD4 | Decimal (BCD) |
 | 9 | FD_PORCENTAJEUTILIDAD5 | Decimal (BCD) |
 | 10 | FD_PORCENTAJEUTILIDAD6 | Decimal (BCD) |
-| 11 | FD_COMVTAPRODUCTOS | Entero corto |
-| 12 | FD_COMCOBROPRODUCTOS | Entero corto |
-| 13 | FD_CLASIFICACION | Lógico |
-| 14 | FD_MANEJOINVENTARIO | Lógico |
-| 15 | FD_SERIALES | Entero corto |
-| 16 | FD_VENCIMIENTO | Entero corto |
-| 17 | FD_OFERTAS | Entero corto |
+| 11 | FD_COMVTAPRODUCTOS | Lógico |
+| 12 | FD_COMCOBROPRODUCTOS | Lógico |
+| 13 | FD_CLASIFICACION | Entero corto |
+| 14 | FD_MANEJOINVENTARIO | Entero corto |
+| 15 | FD_SERIALES | Lógico |
+| 16 | FD_VENCIMIENTO | Lógico |
+| 17 | FD_OFERTAS | Lógico |
 | 18 | FD_TALLAS_EJEX | Entero |
 | 19 | FD_TALLAS_EJEY | Entero |
 | 20 | FD_NROPRODUCTOS | Entero |
-| 21 | FD_DEPOSITOS | Entero corto |
+| 21 | FD_DEPOSITOS | Lógico |
 | 22 | FD_PORCENTAJEDESCUENTO1 | Decimal (BCD) |
 | 23 | FD_PORCENTAJEDESCUENTO2 | Decimal (BCD) |
 | 24 | FD_PORCENTAJEDESCUENTO3 | Decimal (BCD) |
@@ -1994,7 +1995,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 47 | FD_DETALLE_EJEY | Blob |
 | 48 | FD_PREFIJO | Texto(50) |
 | 49 | BASE_AUTOINCREMENT | Autoincremento |
-| 50 | FD_PSICOTROPICO | Entero corto |
+| 50 | FD_PSICOTROPICO | Lógico |
 | 51 | FD_ARANCEL | Texto(30) |
 | 52 | FD_IMPRESORA | Texto(250) |
 
@@ -2014,35 +2015,35 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FDI_LINEAORIGEN | Entero |
 | 9 | FDI_CLASIFICACION | Entero |
 | 10 | FDI_STATUS | Entero |
-| 11 | FDI_VISIBLE | Entero corto |
+| 11 | FDI_VISIBLE | Lógico |
 | 12 | FDI_COSTO | Número (moneda) |
 | 13 | FDI_CANTIDAD | Número |
 | 14 | FDI_CANTIDADPENDIENTE | Número |
 | 15 | FDI_LOTE | Texto(100) |
 | 16 | FDI_LOTERANDOM | Entero |
-| 17 | FDI_NEWLOTE | Entero corto |
+| 17 | FDI_NEWLOTE | Lógico |
 | 18 | FDI_DEPOSITOSOURCE | Entero |
 | 19 | FDI_DEPOSITOTARGET | Entero |
 | 20 | FDI_OPERACION_AUTOINCREMENT | Entero |
-| 21 | FDI_DECIMALES | Entero corto |
-| 22 | FDI_DECIMALESPEN | Entero corto |
+| 21 | FDI_DECIMALES | Lógico |
+| 22 | FDI_DECIMALESPEN | Lógico |
 | 23 | FDI_SERIALNUMBER | Entero |
-| 24 | FDI_USASERIALES | Entero corto |
-| 25 | FDI_USADEPOSITOS | Entero corto |
+| 24 | FDI_USASERIALES | Lógico |
+| 25 | FDI_USADEPOSITOS | Lógico |
 | 26 | FDI_COSTOOPERACION | Número (moneda) |
 | 27 | FDI_MEMODETALLE | Memo |
 | 28 | FDI_MONEDA | Entero |
 | 29 | FDI_FACTORCAMBIO | Número |
 | 30 | FDI_DETALLECOSTOSIMPORTACION | Blob |
 | 31 | FDI_DETALLEPLANILLAIMPORTACION | Blob |
-| 32 | FDI_EXISTEDETALLEIMPORTACION | Entero corto |
-| 33 | FDI_EXISTEDETALLEDECOSTOS | Entero corto |
+| 32 | FDI_EXISTEDETALLEIMPORTACION | Lógico |
+| 33 | FDI_EXISTEDETALLEDECOSTOS | Lógico |
 | 34 | FDI_ALICUOTAFLETEOTROS | Número (moneda) |
 | 35 | FDI_IMPUESTO1 | Número (moneda) |
-| 36 | FDI_PORCENTIMPUESTO1 | Entero corto |
+| 36 | FDI_PORCENTIMPUESTO1 | Lógico |
 | 37 | FDI_MONTOIMPUESTO1 | Número (moneda) |
 | 38 | FDI_IMPUESTO2 | Número (moneda) |
-| 39 | FDI_PORCENTIMPUESTO2 | Entero corto |
+| 39 | FDI_PORCENTIMPUESTO2 | Lógico |
 | 40 | FDI_MONTOIMPUESTO2 | Número (moneda) |
 | 41 | FDI_ORIGENPRICE | Entero |
 | 42 | FDI_PORCENTDESCPARCIAL | Número (moneda) |
@@ -2052,19 +2053,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 46 | FDI_PRECIODEVENTA | Número (moneda) |
 | 47 | FDI_ROUNDDESCTPARCIAL | Entero |
 | 48 | FDI_COMISIONFIJA | Número (moneda) |
-| 49 | FDI_COMISIONFIJAP | Entero corto |
+| 49 | FDI_COMISIONFIJAP | Lógico |
 | 50 | FDI_UNDDESCARGA | Número (moneda) |
 | 51 | FDI_UNDCAPACIDAD | Número (moneda) |
-| 52 | FDI_UNDDETALLADA | Entero corto |
+| 52 | FDI_UNDDETALLADA | Lógico |
 | 53 | FDI_INDEXPRICES | Entero |
-| 54 | FDI_PARTESUSANSERIALES | Entero corto |
+| 54 | FDI_PARTESUSANSERIALES | Lógico |
 | 55 | FDI_COSTODEVENTAS | Número (moneda) |
 | 56 | FDI_DESCRIPCIONOFERTA | Texto(100) |
 | 57 | FDI_VENDEDORASIGNADO | Texto(50) |
 | 58 | FDI_MONTOCOMISION | Número (moneda) |
 | 59 | FDI_PRECIOBASECOMISION | Número (moneda) |
-| 60 | FDI_COMISIONBLOQUEADA | Entero corto |
-| 61 | FDI_COMISIONYAPAGADA | Entero corto |
+| 60 | FDI_COMISIONBLOQUEADA | Lógico |
+| 61 | FDI_COMISIONYAPAGADA | Lógico |
 | 62 | FDI_DOCUMENTOLIBERACION | Texto(20) |
 | 63 | FDI_TIPODECOMISION | Entero |
 | 64 | FDI_PRICEFORCOMISION | Entero |
@@ -2072,20 +2073,20 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 66 | FDI_USER | Entero |
 | 67 | FDI_PORCENTDESCUENTO1 | Número (moneda) |
 | 68 | FDI_PORCENTDESCUENTO2 | Número (moneda) |
-| 69 | FDI_COSTOSUPDATE | Entero corto |
+| 69 | FDI_COSTOSUPDATE | Lógico |
 | 70 | BASE_AUTOINCREMENT | Autoincremento |
 | 71 | FDI_TOTALPESO | Número (moneda) |
 | 72 | FDI_CTOCOSTO | Entero |
 | 73 | FDI_AUTORIZADO | Texto(10) |
-| 74 | FDI_MARKPERIODO | Entero corto |
+| 74 | FDI_MARKPERIODO | Lógico |
 | 75 | FDI_CTOCOSTOSTR | Texto(30) |
 | 76 | FDI_COSTOACTUALNACIONAL | Número (moneda) |
 | 77 | FDI_COSTOACTUALEXT | Número (moneda) |
 | 78 | FDI_PREFIXINVENTARIO | Texto(10) |
 | 79 | FDI_COSTOAJUSTADO | Número (moneda) |
 | 80 | FDI_FECHALIBRO | Fecha |
-| 81 | FDI_TIPODOCUMENTOORIGEN | Lógico |
-| 82 | FDI_STATUSDOCUMENTOORIGEN | Lógico |
+| 81 | FDI_TIPODOCUMENTOORIGEN | Entero corto |
+| 82 | FDI_STATUSDOCUMENTOORIGEN | Entero corto |
 | 83 | FDI_CTDDEVUELTA | Número |
 
 ## SDetalleLote
@@ -2104,35 +2105,35 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FDI_LINEAORIGEN | Entero |
 | 9 | FDI_CLASIFICACION | Entero |
 | 10 | FDI_STATUS | Entero |
-| 11 | FDI_VISIBLE | Entero corto |
+| 11 | FDI_VISIBLE | Lógico |
 | 12 | FDI_COSTO | Número (moneda) |
 | 13 | FDI_CANTIDAD | Número |
 | 14 | FDI_CANTIDADPENDIENTE | Número |
 | 15 | FDI_LOTE | Texto(100) |
 | 16 | FDI_LOTERANDOM | Entero |
-| 17 | FDI_NEWLOTE | Entero corto |
+| 17 | FDI_NEWLOTE | Lógico |
 | 18 | FDI_DEPOSITOSOURCE | Entero |
 | 19 | FDI_DEPOSITOTARGET | Entero |
 | 20 | FDI_OPERACION_AUTOINCREMENT | Entero |
-| 21 | FDI_DECIMALES | Entero corto |
-| 22 | FDI_DECIMALESPEN | Entero corto |
+| 21 | FDI_DECIMALES | Lógico |
+| 22 | FDI_DECIMALESPEN | Lógico |
 | 23 | FDI_SERIALNUMBER | Entero |
-| 24 | FDI_USASERIALES | Entero corto |
-| 25 | FDI_USADEPOSITOS | Entero corto |
+| 24 | FDI_USASERIALES | Lógico |
+| 25 | FDI_USADEPOSITOS | Lógico |
 | 26 | FDI_COSTOOPERACION | Número (moneda) |
 | 27 | FDI_MEMODETALLE | Memo |
 | 28 | FDI_MONEDA | Entero |
 | 29 | FDI_FACTORCAMBIO | Número (moneda) |
 | 30 | FDI_DETALLECOSTOSIMPORTACION | Blob |
 | 31 | FDI_DETALLEPLANILLAIMPORTACION | Blob |
-| 32 | FDI_EXISTEDETALLEIMPORTACION | Entero corto |
-| 33 | FDI_EXISTEDETALLEDECOSTOS | Entero corto |
+| 32 | FDI_EXISTEDETALLEIMPORTACION | Lógico |
+| 33 | FDI_EXISTEDETALLEDECOSTOS | Lógico |
 | 34 | FDI_ALICUOTAFLETEOTROS | Número (moneda) |
 | 35 | FDI_IMPUESTO1 | Número (moneda) |
-| 36 | FDI_PORCENTIMPUESTO1 | Entero corto |
+| 36 | FDI_PORCENTIMPUESTO1 | Lógico |
 | 37 | FDI_MONTOIMPUESTO1 | Número (moneda) |
 | 38 | FDI_IMPUESTO2 | Número (moneda) |
-| 39 | FDI_PORCENTIMPUESTO2 | Entero corto |
+| 39 | FDI_PORCENTIMPUESTO2 | Lógico |
 | 40 | FDI_MONTOIMPUESTO2 | Número (moneda) |
 | 41 | FDI_ORIGENPRICE | Entero |
 | 42 | FDI_PORCENTDESCPARCIAL | Número (moneda) |
@@ -2142,19 +2143,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 46 | FDI_PRECIODEVENTA | Número (moneda) |
 | 47 | FDI_ROUNDDESCTPARCIAL | Entero |
 | 48 | FDI_COMISIONFIJA | Número (moneda) |
-| 49 | FDI_COMISIONFIJAP | Entero corto |
+| 49 | FDI_COMISIONFIJAP | Lógico |
 | 50 | FDI_UNDDESCARGA | Número (moneda) |
 | 51 | FDI_UNDCAPACIDAD | Número (moneda) |
-| 52 | FDI_UNDDETALLADA | Entero corto |
+| 52 | FDI_UNDDETALLADA | Lógico |
 | 53 | FDI_INDEXPRICES | Entero |
-| 54 | FDI_PARTESUSANSERIALES | Entero corto |
+| 54 | FDI_PARTESUSANSERIALES | Lógico |
 | 55 | FDI_COSTODEVENTAS | Número (moneda) |
 | 56 | FDI_DESCRIPCIONOFERTA | Texto(100) |
 | 57 | FDI_VENDEDORASIGNADO | Texto(50) |
 | 58 | FDI_MONTOCOMISION | Número (moneda) |
 | 59 | FDI_PRECIOBASECOMISION | Número (moneda) |
-| 60 | FDI_COMISIONBLOQUEADA | Entero corto |
-| 61 | FDI_COMISIONYAPAGADA | Entero corto |
+| 60 | FDI_COMISIONBLOQUEADA | Lógico |
+| 61 | FDI_COMISIONYAPAGADA | Lógico |
 | 62 | FDI_DOCUMENTOLIBERACION | Texto(20) |
 | 63 | FDI_TIPODECOMISION | Entero |
 | 64 | FDI_PRICEFORCOMISION | Entero |
@@ -2162,12 +2163,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 66 | FDI_USER | Entero |
 | 67 | FDI_PORCENTDESCUENTO1 | Número (moneda) |
 | 68 | FDI_PORCENTDESCUENTO2 | Número (moneda) |
-| 69 | FDI_COSTOSUPDATE | Entero corto |
+| 69 | FDI_COSTOSUPDATE | Lógico |
 | 70 | BASE_AUTOINCREMENT | Autoincremento |
 | 71 | FDI_TOTALPESO | Número (moneda) |
 | 72 | FDI_CTOCOSTO | Entero |
 | 73 | FDI_AUTORIZADO | Texto(10) |
-| 74 | FDI_MARKPERIODO | Entero corto |
+| 74 | FDI_MARKPERIODO | Lógico |
 | 75 | FDI_COSTOACTUALNACIONAL | Número (moneda) |
 | 76 | FDI_COSTOACTUALEXT | Número (moneda) |
 | 77 | FDI_CTOCOSTOSTR | Texto(30) |
@@ -2175,8 +2176,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 79 | FDI_FECHALIBRO | Fecha |
 | 80 | FDI_COSTOAJUSTADO | Número (moneda) |
 | 81 | FDI_MONTOLIQUIDADO | Número (moneda) |
-| 82 | FDI_TIPODOCUMENTOORIGEN | Lógico |
-| 83 | FDI_STATUSDOCUMENTOORIGEN | Lógico |
+| 82 | FDI_TIPODOCUMENTOORIGEN | Entero corto |
+| 83 | FDI_STATUSDOCUMENTOORIGEN | Entero corto |
 | 84 | FDI_MONTOIMPUESTO1DCTO | Número (moneda) |
 | 85 | FDI_PRECIODEVENTADCTO | Número (moneda) |
 | 86 | FDI_DCTOIVA | Número |
@@ -2191,7 +2192,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | FTI_DOCUMENTO | Texto(15) |
 | 3 | FTI_TIPO | Entero |
 | 4 | FTI_STATUS | Entero |
-| 5 | FTI_VISIBLE | Entero corto |
+| 5 | FTI_VISIBLE | Lógico |
 | 6 | FTI_FECHAEMISION | Fecha y hora |
 | 7 | FTI_DEPOSITOSOURCE | Entero |
 | 8 | FTI_DEPOSITODESTINO | Entero |
@@ -2208,19 +2209,19 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 19 | FTI_PROPOSITO | Texto(50) |
 | 20 | FTI_RESPONSABLE | Texto(100) |
 | 21 | FTI_DETALLE | Memo |
-| 22 | FTI_TIENELOTES | Entero corto |
-| 23 | FTI_UPDATEITEMS | Entero corto |
+| 22 | FTI_TIENELOTES | Lógico |
+| 23 | FTI_UPDATEITEMS | Lógico |
 | 24 | FTI_TOTALBRUTO | Número (moneda) |
 | 25 | FTI_DESCUENTO1PORCENT | Número (moneda) |
 | 26 | FTI_DESCUENTO1MONTO | Número (moneda) |
-| 27 | FTI_DESCUENTO1ORIGEN | Lógico |
+| 27 | FTI_DESCUENTO1ORIGEN | Entero corto |
 | 28 | FTI_DESCUENTO2PORCENT | Número (moneda) |
 | 29 | FTI_DESCUENTO2MONTO | Número (moneda) |
-| 30 | FTI_DESCUENTO2ORIGEN | Lógico |
+| 30 | FTI_DESCUENTO2ORIGEN | Entero corto |
 | 31 | FTI_DESCUENTOPARCIAL | Número (moneda) |
 | 32 | FTI_FLETEPORCENT | Número (moneda) |
 | 33 | FTI_FLETEMONEDA | Número (moneda) |
-| 34 | FTI_FLETEORIGEN | Lógico |
+| 34 | FTI_FLETEORIGEN | Entero corto |
 | 35 | FTI_BASEIMPONIBLE | Número (moneda) |
 | 36 | FTI_BASEIMPONIBLE2 | Número (moneda) |
 | 37 | FTI_IMPUESTO1PORCENT | Número (moneda) |
@@ -2239,7 +2240,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 50 | FTI_DETALLECOMENTARIO | Memo |
 | 51 | FTI_ORDENCOMPRA | Texto(50) |
 | 52 | FTI_PLANILLAIMPORTACION | Blob |
-| 53 | FTI_EXISTEPLANILLAIMPORTACION | Entero corto |
+| 53 | FTI_EXISTEPLANILLAIMPORTACION | Lógico |
 | 54 | FTI_PORCENTFLETESINASIGNAR | Número (moneda) |
 | 55 | FTI_SALDOOPERACION | Número (moneda) |
 | 56 | FTI_MONEDAPAGO | Entero |
@@ -2247,20 +2248,20 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 58 | FTI_TOTALPRECIO | Número (moneda) |
 | 59 | FTI_VUELTO | Número (moneda) |
 | 60 | FTI_AUTORIZADOS | Entero |
-| 61 | FTI_EXCENTO | Entero corto |
+| 61 | FTI_EXCENTO | Lógico |
 | 62 | FTI_COSTODEVENTA | Número (moneda) |
 | 63 | FTI_TIPOOPERACIONORIGEN | Entero |
 | 64 | FTI_DOCUMENTOORIGEN | Texto(30) |
-| 65 | FTI_FROMCOMPUESTOS | Entero corto |
+| 65 | FTI_FROMCOMPUESTOS | Lógico |
 | 66 | FTI_VENDEDORASIGNADO | Texto(50) |
 | 67 | FTI_ZONAVENTA | Texto(25) |
-| 68 | FTI_PENDINGFORPRINT | Entero corto |
+| 68 | FTI_PENDINGFORPRINT | Lógico |
 | 69 | FTI_COBRADORASIGNADO | Texto(50) |
 | 70 | FTI_COMISIONCOBROS | Número (moneda) |
-| 71 | FTI_COMISIONCOBROSBLOQUEADA | Entero corto |
+| 71 | FTI_COMISIONCOBROSBLOQUEADA | Lógico |
 | 72 | FTI_FACTURASLOTERANDOM | Texto(20) |
-| 73 | FTI_MULTIPLEVENDEDOR | Entero corto |
-| 74 | FTI_MULTIPLEDEPOSITO | Entero corto |
+| 73 | FTI_MULTIPLEVENDEDOR | Lógico |
+| 74 | FTI_MULTIPLEDEPOSITO | Lógico |
 | 75 | FTI_TIMESAVED | Entero |
 | 76 | FTI_TIPOPRECIO | Entero |
 | 77 | BASE_AUTOINCREMENT | Autoincremento |
@@ -2275,7 +2276,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 86 | FTI_GUIADESPACHO | Texto(10) |
 | 87 | FTI_NORECIBOCAJA | Texto(10) |
 | 88 | FTI_FACTURAUPDAE | Texto(10) |
-| 89 | FTI_FACTURAUPDATE | Entero corto |
+| 89 | FTI_FACTURAUPDATE | Lógico |
 | 90 | FTI_CTOCOSTO | Texto(30) |
 | 91 | FTI_COSTOACTUALNACIONAL | Número (moneda) |
 | 92 | FTI_COSTOACTUALEX | Número (moneda) |
@@ -2303,9 +2304,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 114 | FTI_CAPITALCUOTAEXTRA | Número (moneda) |
 | 115 | FTI_CREDICARD | Memo |
 | 116 | FTI_TOTALPAGINAS | Entero |
-| 117 | FTI_SUCURSALORIGEN | Lógico |
+| 117 | FTI_SUCURSALORIGEN | Entero corto |
 | 118 | FTI_IVAINTERESES | Número (moneda) |
-| 119 | FTI_REIMPRESAFISCAL | Entero corto |
+| 119 | FTI_REIMPRESAFISCAL | Lógico |
 
 ## a2ContabDiario
 
@@ -2315,21 +2316,21 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | NUMERO | Texto(30) |
 | 2 | FECHA | Fecha |
-| 3 | TIPO | Lógico |
-| 4 | ESTATUS | Lógico |
+| 3 | TIPO | Entero corto |
+| 4 | ESTATUS | Entero corto |
 | 5 | DESCRIPCION | Texto(100) |
 | 6 | DETALLADA | Memo |
-| 7 | PROCEDENCIA | Lógico |
-| 8 | NUMERO_INTEG | Lógico |
+| 7 | PROCEDENCIA | Entero corto |
+| 8 | NUMERO_INTEG | Entero corto |
 | 9 | MONTO_DEBE | Número (moneda) |
 | 10 | MONTO_HABER | Número (moneda) |
-| 11 | MANEJA_EFECTIVO | Entero corto |
+| 11 | MANEJA_EFECTIVO | Lógico |
 | 12 | CMONEDA | Texto(30) |
 | 13 | FACTOR | Número (moneda) |
-| 14 | USER_PREPARADO | Entero corto |
-| 15 | USER_REVISADO | Entero corto |
-| 16 | USER_APROBADO | Entero corto |
-| 17 | USER_CONTROLADO | Entero corto |
+| 14 | USER_PREPARADO | Lógico |
+| 15 | USER_REVISADO | Lógico |
+| 16 | USER_APROBADO | Lógico |
+| 17 | USER_CONTROLADO | Lógico |
 | 18 | USER_FECHA_CONTROL | Fecha |
 | 19 | USER_FECHA_CUENTA | Fecha |
 | 20 | USERCODE | Texto(30) |
@@ -2337,7 +2338,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 22 | BASE_AUTOINCREMENT | Autoincremento |
 | 23 | NO_MOVIMIENTOS | Entero |
 | 24 | CLASIFICACIONDOC | Texto(20) |
-| 25 | COMPROBANTE_NIIF | Entero corto |
+| 25 | COMPROBANTE_NIIF | Lógico |
 | 26 | FACTOR_REFERENCIA01 | Número |
 | 27 | FACTOR_REFERENCIA02 | Número |
 
@@ -2351,8 +2352,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | BASE_AUTOINCREMENT | Autoincremento |
 | 3 | FECHA | Fecha |
 | 4 | LINEA | Entero |
-| 5 | TIPO | Lógico |
-| 6 | ESTATUS | Lógico |
+| 5 | TIPO | Entero corto |
+| 6 | ESTATUS | Entero corto |
 | 7 | ASIENTO | Entero |
 | 8 | CUENTA | Texto(30) |
 | 9 | CAUXILIAR | Texto(30) |
@@ -2369,14 +2370,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 20 | MONTO_EFECTIVO | Número (moneda) |
 | 21 | MONTO_EFECTIVO_DEBE | Número (moneda) |
 | 22 | MONTO_EFECTIVO_HABER | Número (moneda) |
-| 23 | DOC_TIPO | Lógico |
+| 23 | DOC_TIPO | Entero corto |
 | 24 | DOC_REF | Texto(20) |
 | 25 | DOC_FECHA | Fecha |
 | 26 | CMONEDA | Texto(30) |
 | 27 | FACTOR | Número (moneda) |
 | 28 | FECHA_INICIO_DEP | Fecha |
-| 29 | REVISADO | Entero corto |
-| 30 | TRANSFERIDO | Entero corto |
+| 29 | REVISADO | Lógico |
+| 30 | TRANSFERIDO | Lógico |
 | 31 | FLAG | Texto(1) |
 | 32 | USERCODE | Texto(10) |
 | 33 | CTA_ORIGEN | Texto(30) |
@@ -2395,15 +2396,15 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FPE_CODIGO | Autoincremento |
 | 2 | FPE_DESCRIPCION | Texto(250) |
-| 3 | FPE_STATUS | Entero corto |
-| 4 | FPE_TIPOESQUEMA | Lógico |
+| 3 | FPE_STATUS | Lógico |
+| 4 | FPE_TIPOESQUEMA | Entero corto |
 | 5 | FPE_FECHAINIT | Fecha |
 | 6 | FPE_FECHAFIN | Fecha |
 | 7 | FPE_MONEDA | Texto(10) |
 | 8 | FPE_DETALLE | Memo |
-| 9 | FPE_AGRUPADOPOR | Lógico |
-| 10 | FPE_INCPRESENTACIONES | Entero corto |
-| 11 | FPE_ESQUEXPRODUCTO | Entero corto |
+| 9 | FPE_AGRUPADOPOR | Entero corto |
+| 10 | FPE_INCPRESENTACIONES | Lógico |
+| 11 | FPE_ESQUEXPRODUCTO | Lógico |
 | 12 | FPE_ARRAYVALORES | Blob |
 | 13 | FPE_FILTRODPTO | Texto(30) |
 | 14 | FPE_FILTROCATEGORIA | Texto(30) |
@@ -2430,12 +2431,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FGP_AUTOINCKEY | Autoincremento |
 | 2 | FGP_KEYTRANSACCION | Entero |
 | 3 | FGP_GIRO | Entero |
-| 4 | FGP_TIPOTRANS | Lógico |
+| 4 | FGP_TIPOTRANS | Entero corto |
 | 5 | FGP_MONTOGIRO | Número (moneda) |
 | 6 | FGP_FECHAGIRO | Fecha |
 | 7 | FGP_HORAGIRO | Hora |
-| 8 | FGP_STATUS | Entero corto |
-| 9 | FGP_PERIODOFIJO | Lógico |
+| 8 | FGP_STATUS | Lógico |
+| 9 | FGP_PERIODOFIJO | Entero corto |
 | 10 | FGP_FECHAPAGADO | Fecha |
 
 ## a2PtosConfig
@@ -2459,11 +2460,11 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FI_CODE | Autoincremento |
 | 2 | FI_DETALLE | Texto(250) |
 | 3 | FI_REFERENCIA | Texto(10) |
-| 4 | FI_STATUS | Entero corto |
-| 5 | FI_RETIENE | Entero corto |
-| 6 | FI_TIPOALICUOTA | Lógico |
-| 7 | FI_TIPOCALCULO | Lógico |
-| 8 | FI_APLICAEN | Lógico |
+| 4 | FI_STATUS | Lógico |
+| 5 | FI_RETIENE | Lógico |
+| 6 | FI_TIPOALICUOTA | Entero corto |
+| 7 | FI_TIPOCALCULO | Entero corto |
+| 8 | FI_APLICAEN | Entero corto |
 | 9 | FI_SIGLAS | Texto(25) |
 | 10 | FI_DESCRIPCION | Texto(80) |
 | 11 | FI_CODERETENCION | Texto(25) |
@@ -2471,12 +2472,12 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 13 | FI_RETENCIONCOMPRA | Número |
 | 14 | FI_VARRETENCIONVENTA | Texto(50) |
 | 15 | FI_RETENCIONVENTA | Número |
-| 16 | FI_MODIFICA | Entero corto |
-| 17 | FI_BASEMAYORTR | Entero corto |
-| 18 | FI_EXCLUYENTE | Entero corto |
+| 16 | FI_MODIFICA | Lógico |
+| 17 | FI_BASEMAYORTR | Lógico |
+| 18 | FI_EXCLUYENTE | Lógico |
 | 19 | FI_CTACOMPRAS | Texto(35) |
 | 20 | FI_CTAVENTAS | Texto(35) |
-| 21 | FI_ESIVA | Entero corto |
+| 21 | FI_ESIVA | Lógico |
 
 ## a2SistemaCargosAlicuotas
 
@@ -2488,7 +2489,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | FA_IMPUESTO | Entero |
 | 3 | FA_MONTO | Número |
 | 4 | FA_DESCRIPCION | Texto(80) |
-| 5 | FA_INDEXFISCAL | Lógico |
+| 5 | FA_INDEXFISCAL | Entero corto |
 | 6 | FA_CTACOMPRAS | Texto(35) |
 | 7 | FA_CTAVENTAS | Texto(35) |
 | 8 | FA_REFERENCIA | Texto(25) |
@@ -2523,8 +2524,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FEP_CODE | Autoincremento |
-| 2 | FEP_ORIGEN | Lógico |
-| 3 | FEP_TIPOMOVIMIENTO | Lógico |
+| 2 | FEP_ORIGEN | Entero corto |
+| 3 | FEP_TIPOMOVIMIENTO | Entero corto |
 | 4 | FEP_DOCUMENTO | Texto(20) |
 | 5 | FEP_AUTOINCORIGEN | Entero |
 | 6 | FEP_REFERENCIA | Texto(30) |
@@ -2553,29 +2554,29 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FA_CODIGO | Texto(50) |
 | 2 | FA_AUTOINCREMENT | Autoincremento |
-| 3 | FA_MANEJOINVENTARIO | Lógico |
+| 3 | FA_MANEJOINVENTARIO | Entero corto |
 | 4 | FA_DEPOSITOSOURCE | Entero |
 | 5 | FA_LOTE | Texto(100) |
 | 6 | FA_LOTERANDOM | Entero |
 | 7 | FA_DESCRIPCION | Texto(100) |
 | 8 | FA_EXISTENCIADETALLADA | Número |
-| 9 | FA_MANAGEDETALLADO | Entero corto |
-| 10 | FA_EXISTENCIADECIMAL | Entero corto |
+| 9 | FA_MANAGEDETALLADO | Lógico |
+| 10 | FA_EXISTENCIADECIMAL | Lógico |
 | 11 | FA_EXISTENCIATEORICA | Número |
 | 12 | FA_EXISTENCIAFISICA | Número |
 | 13 | FA_EXISTENCIAFISICADETALLADA | Número |
 | 14 | FA_EXISTENCIAMINIMA | Número |
 | 15 | FA_EXISTENCIAMAXIMA | Número |
 | 16 | FA_PRECIOS | Blob |
-| 17 | FA_HASUPDATE | Entero corto |
+| 17 | FA_HASUPDATE | Lógico |
 | 18 | FA_DIASENTREGA | Número |
 | 19 | FA_COMPRASANO | Número |
 | 20 | FA_DEMANDA | Número |
 | 21 | FA_PUESTO | Texto(50) |
-| 22 | FA_DEPOSITOS | Entero corto |
+| 22 | FA_DEPOSITOS | Lógico |
 | 23 | BASE_AUTOINCREMENT | Autoincremento |
 | 24 | FA_REFERENCIA | Texto(50) |
-| 25 | FA_PRESENTACION | Entero corto |
+| 25 | FA_PRESENTACION | Lógico |
 | 26 | FA_CARGOSEXTRAS | Texto(250) |
 
 ## SAuto
@@ -2586,8 +2587,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FCA_CODIGOAUTORIZADO | Autoincremento |
 | 2 | FCA_DESCRIPCION | Texto(40) |
-| 3 | FCA_STATUS | Entero corto |
-| 4 | FCA_TIPO | Lógico |
+| 3 | FCA_STATUS | Lógico |
+| 4 | FCA_TIPO | Entero corto |
 | 5 | FCA_IMAGEN | Blob |
 | 6 | FCA_FOTOAUTORIZADOS | Gráfico |
 | 7 | FCA_ESTADAUTORIZADOS | Blob |
@@ -2608,8 +2609,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FCA_CODIGOAUTORIZADO | Autoincremento |
 | 2 | FCA_DESCRIPCION | Texto(40) |
-| 3 | FCA_STATUS | Entero corto |
-| 4 | FCA_TIPO | Lógico |
+| 3 | FCA_STATUS | Lógico |
+| 4 | FCA_TIPO | Entero corto |
 | 5 | FCA_IMAGEN | Blob |
 | 6 | FCA_FOTOAUTORIZADOS | Gráfico |
 | 7 | FCA_ESTADAUTORIZADOS | Blob |
@@ -2630,8 +2631,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FBB_CODIGO | Texto(20) |
 | 2 | FBB_DESCRIPCION | Texto(40) |
-| 3 | FBB_STATUS | Entero corto |
-| 4 | FBB_TIPO | Lógico |
+| 3 | FBB_STATUS | Lógico |
+| 4 | FBB_TIPO | Entero corto |
 | 5 | FBB_DIRECCION | Memo |
 | 6 | FBB_TELEFONO | Texto(40) |
 | 7 | FBB_EMAIL | Texto(40) |
@@ -2654,7 +2655,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaDetalle1
@@ -2670,7 +2671,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaDetalle2
@@ -2686,7 +2687,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaDetalle3
@@ -2702,7 +2703,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaDetalle4
@@ -2718,7 +2719,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaDetalle5
@@ -2734,7 +2735,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FD_BANCOFECHA | Fecha |
 | 6 | FD_BANCOLIBERACION | Fecha |
 | 7 | FD_BANCOMONTO | Número (moneda) |
-| 8 | FD_TIPOOPERACION | Lógico |
+| 8 | FD_TIPOOPERACION | Entero corto |
 | 9 | FD_COMISIONFLAT | Número (moneda) |
 
 ## SCajaMaestro
@@ -2772,7 +2773,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2801,7 +2802,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2830,7 +2831,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2859,7 +2860,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2888,7 +2889,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2917,7 +2918,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 17 | FC_BANCOORIGEN | Texto(30) |
 | 18 | FC_DOCUMENTOORIGEN | Texto(50) |
 | 19 | FC_FECHALIBERACION | Fecha |
-| 20 | FC_AFECTALIBRO | Entero corto |
+| 20 | FC_AFECTALIBRO | Lógico |
 | 21 | FC_OPERACIONAUTO | Entero |
 | 22 | FC_DOCUMENTOCOMPRA | Texto(30) |
 
@@ -2927,8 +2928,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FBA_TIPO | Lógico |
-| 2 | FBA_STATUS | Entero corto |
+| 1 | FBA_TIPO | Entero corto |
+| 2 | FBA_STATUS | Lógico |
 
 ## SCierresCaja
 
@@ -2970,8 +2971,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 32 | FP_MONTOSALIDAS | Número (moneda) |
 | 33 | FP_DETALLEMONEDAS | Blob |
 | 34 | FP_CIERREFISCAL | Entero |
-| 35 | FP_TIPOCIERRE | Lógico |
-| 36 | FP_ESLOCAL | Entero corto |
+| 35 | FP_TIPOCIERRE | Entero corto |
+| 36 | FP_ESLOCAL | Lógico |
 | 37 | FP_NAPARTADOS | Entero |
 | 38 | FP_MTOAPARTADOS | Número (moneda) |
 | 39 | FP_MAQUINAFISCAL | Texto(50) |
@@ -3042,14 +3043,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FC_CODIGOC | Texto(30) |
 | 2 | FC_CODIGOP | Texto(30) |
 | 3 | FC_NOL | Entero |
-| 4 | FC_TIPOEXISTENCIA | Lógico |
+| 4 | FC_TIPOEXISTENCIA | Entero corto |
 | 5 | FC_CANTIDAD | Decimal (BCD) |
-| 6 | FC_TIPO | Lógico |
+| 6 | FC_TIPO | Entero corto |
 | 7 | FC_LASTCOSTO | Número (moneda) |
-| 8 | FC_VISIBLE | Entero corto |
-| 9 | FC_USASERIALES | Entero corto |
-| 10 | FC_USALOTES | Entero corto |
-| 11 | FC_USATALLAS | Entero corto |
+| 8 | FC_VISIBLE | Lógico |
+| 9 | FC_USASERIALES | Lógico |
+| 10 | FC_USALOTES | Lógico |
+| 11 | FC_USATALLAS | Lógico |
 | 12 | FC_CLASIFICACION | Entero |
 | 13 | BASE_AUTOINCREMENT | Autoincremento |
 
@@ -3061,10 +3062,10 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FBC_CODIGO | Texto(20) |
 | 2 | FBC_DESCRIPCION | Texto(40) |
-| 3 | FBC_STATUS | Entero corto |
+| 3 | FBC_STATUS | Lógico |
 | 4 | FBC_TIPOCONCEPTO | Texto(5) |
 | 5 | FBC_CATEGORIA | Texto(50) |
-| 6 | FBC_TIPO | Lógico |
+| 6 | FBC_TIPO | Entero corto |
 | 7 | FBC_PRESUPUESTO | Blob |
 | 8 | FBC_DESCRIPCIONDETALLADA | Memo |
 | 9 | BASE_AUTOINCREMENT | Autoincremento |
@@ -3077,11 +3078,11 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FCV_TIPO | Lógico |
+| 1 | FCV_TIPO | Entero corto |
 | 2 | FCV_CLIENTE | Texto(30) |
 | 3 | FCV_DPTOPRODUCTO | Texto(20) |
-| 4 | FCV_STATUS | Entero corto |
-| 5 | FCV_ESPORCENT | Entero corto |
+| 4 | FCV_STATUS | Lógico |
+| 5 | FCV_ESPORCENT | Lógico |
 | 6 | FCV_PRECIODESCUENTO | Entero |
 | 7 | FCV_PORCPRECIO1 | Número (moneda) |
 | 8 | FCV_PORCPRECIO2 | Número (moneda) |
@@ -3091,7 +3092,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FCV_PORCPRECIO6 | Número (moneda) |
 | 13 | FCV_FECHAINICIO | Fecha |
 | 14 | FCV_FECHAFIN | Fecha |
-| 15 | FCV_VISIBLE | Entero corto |
+| 15 | FCV_VISIBLE | Lógico |
 | 16 | FCV_LINEA | Entero |
 | 17 | BASE_AUTOINCREMENT | Autoincremento |
 
@@ -3114,7 +3115,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 11 | FDC_FACTOROPERACION | Número |
 | 12 | FDC_NUMEROOPERACION | Texto(20) |
 | 13 | BASE_AUTOINCREMENT | Entero |
-| 14 | FDC_USASERIALES | Entero corto |
+| 14 | FDC_USASERIALES | Lógico |
 | 15 | FDC_DOCUMENTOORIGEN | Texto(20) |
 | 16 | FDC_TIPOOPERACIONORIGEN | Entero |
 | 17 | FDC_FECHAOPERACION | Fecha |
@@ -3138,7 +3139,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 8 | FEN_FACTORPRESENTA | Número |
 | 9 | FEN_DETALLE | Memo |
 | 10 | FEN_OTRO1 | Número |
-| 11 | FEN_TIPORECORD | Lógico |
+| 11 | FEN_TIPORECORD | Entero corto |
 
 ## SEnsamblesDetalle
 
@@ -3151,7 +3152,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 3 | FED_AUTO | Autoincremento |
 | 4 | FED_CODEPRINCIPAL | Texto(30) |
 | 5 | FED_FECHAEMISION | Fecha |
-| 6 | FED_STATUS | Lógico |
+| 6 | FED_STATUS | Entero corto |
 | 7 | FED_CANTIDAD | Número |
 | 8 | FED_CANTIDADDESCARGA | Número |
 | 9 | FED_COSTOUNITARIO | Número |
@@ -3159,7 +3160,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 11 | FED_ORIGENAUTO | Entero |
 | 12 | FED_FACTORPRESENTA | Número |
 | 13 | FED_CANTIDADCIERRE | Número |
-| 14 | FED_ESPRESENTA | Entero corto |
+| 14 | FED_ESPRESENTA | Lógico |
 | 15 | FED_TIPOOFERTA | Entero |
 | 16 | FED_RANDOMOPERACION | Entero |
 | 17 | FED_EXISTENCIA | Número |
@@ -3173,7 +3174,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FES_DOCUMENTO | Texto(10) |
-| 2 | FES_TIPO | Lógico |
+| 2 | FES_TIPO | Entero corto |
 | 3 | FES_SERIAL | Texto(50) |
 | 4 | FES_RANDOMNUMBER | Entero |
 | 5 | FES_PRODUCTO | Texto(30) |
@@ -3195,7 +3196,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FEO_NOORDENCOMPRA | Texto(20) |
 | 6 | FEO_CANTIDADORDEN | Número |
 | 7 | FEO_CODEPRODUCTO | Texto(30) |
-| 8 | FEO_STATUS | Lógico |
+| 8 | FEO_STATUS | Entero corto |
 | 9 | FEO_NOITEMSINICIO | Entero |
 | 10 | FEO_COSTOINICIAL | Número |
 | 11 | FEO_OTROCOSTO1 | Número |
@@ -3263,32 +3264,32 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | PG_CODE | Autoincremento |
-| 2 | PG_ORIGENPAGO | Lógico |
+| 2 | PG_ORIGENPAGO | Entero corto |
 | 3 | PG_DESCRIPCION | Texto(60) |
 | 4 | PG_MAXIMO | Número |
 | 5 | PG_MINIMO | Número |
-| 6 | PG_UNICO | Entero corto |
-| 7 | PG_USUARIO | Entero corto |
-| 8 | PG_PUNTOVENTA | Entero corto |
-| 9 | PG_CLAVEAUTORIZA | Entero corto |
-| 10 | PG_TRANSACCIONES | Entero corto |
+| 6 | PG_UNICO | Lógico |
+| 7 | PG_USUARIO | Lógico |
+| 8 | PG_PUNTOVENTA | Lógico |
+| 9 | PG_CLAVEAUTORIZA | Lógico |
+| 10 | PG_TRANSACCIONES | Lógico |
 | 11 | PG_STRINGVENTAS | Texto(60) |
 | 12 | PG_STRINGCOMPRAS | Texto(60) |
 | 13 | PG_STRINGCUENTAS | Texto(60) |
 | 14 | PG_MONEDA | Texto(20) |
-| 15 | PG_MONEDATIPO | Lógico |
+| 15 | PG_MONEDATIPO | Entero corto |
 | 16 | PG_MONEDAFACTOR | Número |
-| 17 | PG_MONEDAMODO | Lógico |
+| 17 | PG_MONEDAMODO | Entero corto |
 | 18 | PG_BANCODESTINO | Texto(60) |
 | 19 | PG_IMPUESTO | Número |
-| 20 | PG_IMPUESTOVENTAS | Entero corto |
-| 21 | PG_IMPUESTOCOMPRAS | Entero corto |
+| 20 | PG_IMPUESTOVENTAS | Lógico |
+| 21 | PG_IMPUESTOCOMPRAS | Lógico |
 | 22 | PG_IGTF | Entero |
-| 23 | PG_MEGASOFT | Entero corto |
+| 23 | PG_MEGASOFT | Lógico |
 | 24 | PG_CODEMEGASOFT | Texto(10) |
-| 25 | PG_MEGASOFTZELLE | Entero corto |
+| 25 | PG_MEGASOFTZELLE | Lógico |
 | 26 | PG_CODEIMPRENTADIGITAL | Texto(10) |
-| 27 | PG_INDEXFISCAL | Lógico |
+| 27 | PG_INDEXFISCAL | Entero corto |
 
 ## SFormasPagoFlag
 
@@ -3296,13 +3297,13 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FPF_MODULOORIGEN | Lógico |
+| 1 | FPF_MODULOORIGEN | Entero corto |
 | 2 | FPF_CODE | Texto(30) |
-| 3 | FPF_TIPO | Lógico |
+| 3 | FPF_TIPO | Entero corto |
 | 4 | FPF_CODEBANCO | Texto(30) |
 | 5 | FPF_REFERENCIA | Texto(50) |
 | 6 | FPF_FECHA | Fecha |
-| 7 | FPF_TIPODOC | Lógico |
+| 7 | FPF_TIPODOC | Entero corto |
 | 8 | FPF_NODOCUMENTOORIGEN | Texto(20) |
 | 9 | FPF_CODECLIENTE | Texto(20) |
 
@@ -3326,7 +3327,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 12 | FCG_ELABORADO | Texto(100) |
 | 13 | FCG_APROBADO | Texto(100) |
 | 14 | FCG_DETALLE | Memo |
-| 15 | FCG_DIRECCION | Lógico |
+| 15 | FCG_DIRECCION | Entero corto |
 | 16 | FCG_USER | Texto(30) |
 | 17 | FCG_MACHINENAME | Texto(250) |
 | 18 | FCG_PESOGUIA | Número |
@@ -3337,7 +3338,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FGD_TIPO | Lógico |
+| 1 | FGD_TIPO | Entero corto |
 | 2 | FGD_CODIGO | Texto(10) |
 | 3 | FGD_AUTOINCREMENT | Autoincremento |
 | 4 | FGD_NOFACTURA | Texto(10) |
@@ -3368,8 +3369,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 5 | FGP_PRODUCTO | Texto(30) |
 | 6 | FGP_PRODUCTONAME | Texto(200) |
 | 7 | FGP_PRODUCTOAUTO | Entero |
-| 8 | FGP_TIPO | Lógico |
-| 9 | FGP_MARCADO | Entero corto |
+| 8 | FGP_TIPO | Entero corto |
+| 9 | FGP_MARCADO | Lógico |
 | 10 | FGP_CANTIDAD | Número |
 | 11 | FGP_CANTIDADORDEN | Número |
 | 12 | FGP_CANTIDADENTREGA | Número |
@@ -3382,7 +3383,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FHC_Tipo | Lógico |
+| 1 | FHC_Tipo | Entero corto |
 | 2 | FHC_CODEPRODUCTO | Texto(30) |
 | 3 | FHC_CODCLIENTE | Texto(30) |
 | 4 | FHC_FECHAVENTA | Fecha y hora |
@@ -3405,11 +3406,11 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FITF_AUTOCODE | Autoincremento |
-| 2 | FITF_ORIGEN | Lógico |
+| 2 | FITF_ORIGEN | Entero corto |
 | 3 | FITF_FECHAEMISION | Fecha |
 | 4 | FITF_FECHADECLARACION | Fecha |
 | 5 | FITF_DOCUMENTO | Texto(30) |
-| 6 | FITF_TIPODOCUMENTO | Lógico |
+| 6 | FITF_TIPODOCUMENTO | Entero corto |
 | 7 | FITF_PROVEEDOR | Texto(30) |
 | 8 | FITF_BASEIMPONIBLE | Número (moneda) |
 | 9 | FITF_CONCEPTO | Texto(250) |
@@ -3456,17 +3457,17 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FL_COSTOIMPORTADO | Número (moneda) |
 | 17 | FL_UTILIDADIMPORTADO | Número (moneda) |
 | 18 | FL_PRECIOIMPORTADO | Número (moneda) |
-| 19 | FL_PORCENTUTILIDADIMP | Entero corto |
-| 20 | FL_PORCENTUTILIDAD | Entero corto |
+| 19 | FL_PORCENTUTILIDADIMP | Lógico |
+| 20 | FL_PORCENTUTILIDAD | Lógico |
 | 21 | FL_MONTOIMPUESTO1 | Número (moneda) |
 | 22 | FL_MONTOIMPUESTO2 | Número (moneda) |
 | 23 | FL_PRECIOSINIMPUESTO | Número (moneda) |
 | 24 | FL_UTILIDAD | Número (moneda) |
 | 25 | FL_TIPOROUND | Entero |
-| 26 | FL_VISIBLE | Entero corto |
-| 27 | FL_IMPUESTO1VISIBLE | Entero corto |
-| 28 | FL_IMPUESTO2VISIBLE | Entero corto |
-| 29 | FL_STATUS | Entero corto |
+| 26 | FL_VISIBLE | Lógico |
+| 27 | FL_IMPUESTO1VISIBLE | Lógico |
+| 28 | FL_IMPUESTO2VISIBLE | Lógico |
+| 29 | FL_STATUS | Lógico |
 | 30 | BASE_AUTOINCREMENT | Autoincremento |
 
 ## SInvOferta
@@ -3493,23 +3494,23 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 16 | FO_FINALPM | Entero |
 | 17 | FO_DIASSEMANAOFERTA | Entero |
 | 18 | FO_TIPO | Entero |
-| 19 | FO_VISIBLE | Entero corto |
-| 20 | FO_PORCENTCHAR | Entero corto |
+| 19 | FO_VISIBLE | Lógico |
+| 20 | FO_PORCENTCHAR | Lógico |
 | 21 | FO_TIPOPRECIO | Entero |
-| 22 | FO_UNICAOFERTAPRESENTACION | Entero corto |
+| 22 | FO_UNICAOFERTAPRESENTACION | Lógico |
 | 23 | FO_SOURCEIMP1 | Texto(20) |
-| 24 | FO_SOURCEIMP1VISIBLE | Entero corto |
+| 24 | FO_SOURCEIMP1VISIBLE | Lógico |
 | 25 | FO_SOURCEIMP2 | Texto(20) |
-| 26 | FO_SOURCEIMP2VISIBLE | Entero corto |
-| 27 | FO_STATUS | Entero corto |
+| 26 | FO_SOURCEIMP2VISIBLE | Lógico |
+| 27 | FO_STATUS | Lógico |
 | 28 | FO_COMISION | Número (moneda) |
-| 29 | FO_COMISIONPORCENT | Entero corto |
+| 29 | FO_COMISIONPORCENT | Lógico |
 | 30 | FO_LINEA | Entero |
 | 31 | FO_CANTIDADLIMITADA | Número |
 | 32 | FO_CANTIDADVENDIDA | Número |
 | 33 | BASE_AUTOINCREMENT | Autoincremento |
 | 34 | FO_CODIGOUNICO | Texto(40) |
-| 35 | FO_UNICOPUNTOVENTA | Entero corto |
+| 35 | FO_UNICOPUNTOVENTA | Lógico |
 | 36 | FO_FACTORPRECIO | Número |
 
 ## SMensajeria
@@ -3521,18 +3522,18 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FMSG_CODE | Autoincremento |
 | 2 | FMSG_DESCRIPCION | Texto(60) |
 | 3 | FMSG_TEXT | Memo |
-| 4 | FMSG_TIPO | Lógico |
+| 4 | FMSG_TIPO | Entero corto |
 | 5 | FMSG_DESTINOS | Texto(10) |
 | 6 | FMSG_FILTRODESDE | Texto(30) |
 | 7 | FMSG_FILTROHASTA | Texto(30) |
-| 8 | FMSG_FILTROSTATUS | Lógico |
+| 8 | FMSG_FILTROSTATUS | Entero corto |
 | 9 | FMSG_FILTROVENDEDOR | Texto(30) |
 | 10 | FMSG_FILTROCOBRADOR | Texto(30) |
 | 11 | FMSG_FILTROZONA | Texto(30) |
-| 12 | FMSG_FILTROANIVERSARIO | Entero corto |
+| 12 | FMSG_FILTROANIVERSARIO | Lógico |
 | 13 | FMSG_FILTROTIPOOPERACION | Texto(10) |
-| 14 | FMSG_FILTROINCLUDECUENTAS | Entero corto |
-| 15 | FMSG_FILTROTIPOCUENTAS | Lógico |
+| 14 | FMSG_FILTROINCLUDECUENTAS | Lógico |
+| 15 | FMSG_FILTROTIPOCUENTAS | Entero corto |
 | 16 | FMSG_ENCABEZADOMSG | Texto(60) |
 | 17 | FMSG_PIEPAGINAMSG | Texto(60) |
 | 18 | FMSG_DIASENVIO | Entero |
@@ -3554,8 +3555,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FSMS_ORIGENMENSAJE | Lógico |
-| 2 | FSMS_STATUSMENSAJE | Lógico |
+| 1 | FSMS_ORIGENMENSAJE | Entero corto |
+| 2 | FSMS_STATUSMENSAJE | Entero corto |
 | 3 | FSMS_CODEAUTO | Autoincremento |
 | 4 | FSMS_CODEMENSAJE | Entero |
 | 5 | FSMS_FECHAMENSAJE | Fecha |
@@ -3575,8 +3576,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FM_CODE | Autoincremento |
 | 2 | FM_DESCRIPCION | Texto(50) |
-| 3 | FM_STATUS | Entero corto |
-| 4 | FM_TIPO | Lógico |
+| 3 | FM_STATUS | Lógico |
+| 4 | FM_TIPO | Entero corto |
 | 5 | FM_SIMBOLO | Texto(20) |
 | 6 | FM_FACTOR | Número |
 | 7 | FM_LASTUPDATE | Fecha y hora |
@@ -3611,7 +3612,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FOP_DOCUMENTO | Texto(30) |
 | 2 | FOP_FECHA | Fecha |
 | 3 | FOP_HORA | Hora |
-| 4 | FOP_STATUS | Lógico |
+| 4 | FOP_STATUS | Entero corto |
 | 5 | FOP_PROVEEDOR | Texto(30) |
 | 6 | FOP_DESCRIPCION | Texto(250) |
 | 7 | FOP_DETALLE | Memo |
@@ -3635,9 +3636,9 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FE_CODE | Autoincremento |
 | 2 | FE_CODECUENTA | Texto(30) |
 | 3 | FE_BANCOORIGEN | Texto(30) |
-| 4 | FE_TIPOOPERACION | Lógico |
-| 5 | FE_TIPOTRANSACCION | Lógico |
-| 6 | FE_VISIBLE | Entero corto |
+| 4 | FE_TIPOOPERACION | Entero corto |
+| 5 | FE_TIPOTRANSACCION | Entero corto |
+| 6 | FE_VISIBLE | Lógico |
 | 7 | FE_OPERACIONAUTOINC | Entero |
 | 8 | FE_VENTAAUTOINCREMENT | Entero |
 | 9 | FE_POSARRAYVENTA | Entero |
@@ -3647,8 +3648,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 13 | FE_MONTOCOMISION | Número (moneda) |
 | 14 | FE_FECHA | Fecha |
 | 15 | FE_FECHAMOVIMIENTO | Fecha |
-| 16 | FE_STATUS | Lógico |
-| 17 | FE_DIFERIDO | Entero corto |
+| 16 | FE_STATUS | Entero corto |
+| 17 | FE_DIFERIDO | Lógico |
 | 18 | FE_CODECLIENTE | Texto(30) |
 | 19 | FE_NOLINEA | Entero |
 | 20 | BASE_AUTOINCREMENT | Autoincremento |
@@ -3656,8 +3657,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 22 | FE_CTOCOSTO | Texto(30) |
 | 23 | FE_MTOBASE | Número (moneda) |
 | 24 | FE_DESCRIPCIONCOMPROBANTE | Memo |
-| 25 | FE_ESNOTA | Entero corto |
-| 26 | FE_ESDEBITOBANCARIO | Entero corto |
+| 25 | FE_ESNOTA | Lógico |
+| 26 | FE_ESDEBITOBANCARIO | Lógico |
 | 27 | FE_MTOEFECTIVO | Número (moneda) |
 
 ## SOrdenPagoDetalle
@@ -3695,11 +3696,11 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 3 | FCR_LINEA | Entero |
 | 4 | FCR_CLASIFICACION | Entero |
 | 5 | FCR_DETALLE | Memo |
-| 6 | FCR_PORCENTRETENCION | Entero corto |
+| 6 | FCR_PORCENTRETENCION | Lógico |
 | 7 | FCR_RETENCIONBASE | Número (moneda) |
 | 8 | FCR_RETENCIONMONTO | Número (moneda) |
 | 9 | FCR_RETENCIONPORCENT | Número (moneda) |
-| 10 | FCR_ESRETENCION | Entero corto |
+| 10 | FCR_ESRETENCION | Lógico |
 | 11 | FCR_RETENCIONSUSTRAENDO | Número (moneda) |
 | 12 | FCR_REFERENCIA | Texto(20) |
 | 13 | FCR_CODERETENCION | Texto(10) |
@@ -3710,15 +3711,15 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FBF_TIPO | Lógico |
+| 1 | FBF_TIPO | Entero corto |
 | 2 | FBF_PROXIMOPAGO | Fecha y hora |
-| 3 | FBF_STATUS | Entero corto |
+| 3 | FBF_STATUS | Lógico |
 | 4 | FBF_BENEFICIARIO | Texto(80) |
 | 5 | FBF_CONCEPTO | Texto(20) |
 | 6 | FBF_MONTO | Número (moneda) |
 | 7 | FBF_BANCO | Texto(20) |
 | 8 | FBF_ULTIMAFECHAPAGO | Fecha y hora |
-| 9 | FBF_FRECUENCIADEPAGO | Lógico |
+| 9 | FBF_FRECUENCIADEPAGO | Entero corto |
 
 ## SPERFILES
 
@@ -3741,7 +3742,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 2 | FOP_FECHA | Fecha |
 | 3 | FOP_FECHAHASTA | Fecha |
 | 4 | FOP_HORA | Hora |
-| 5 | FOP_STATUS | Lógico |
+| 5 | FOP_STATUS | Entero corto |
 | 6 | FOP_ZONA | Texto(30) |
 | 7 | FOP_VENDEDOR | Texto(30) |
 | 8 | FOP_COBRADOR | Texto(30) |
@@ -3777,14 +3778,14 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FPV_CODIGO | Texto(30) |
 | 2 | FPV_DESCRIPCION | Texto(80) |
-| 3 | FPV_STATUS | Entero corto |
+| 3 | FPV_STATUS | Lógico |
 | 4 | FPV_DESCRIPCIONDETALLADA | Memo |
 | 5 | FPV_FECHAINICIO | Fecha |
 | 6 | FPV_FECHAFINAL | Fecha |
 | 7 | FPV_COMISION | Número (moneda) |
-| 8 | FPV_COMISIONPORCENT | Entero corto |
+| 8 | FPV_COMISIONPORCENT | Lógico |
 | 9 | FPV_COSTOS | Blob |
-| 10 | FPV_TIPOUPDATE | Lógico |
+| 10 | FPV_TIPOUPDATE | Entero corto |
 
 ## SPlantillaVentasDetalle
 
@@ -3808,15 +3809,15 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | # | Campo | Tipo |
 |---|---|---|
 | 1 | FTJ_CODIGO | Autoincremento |
-| 2 | FTJ_TIPO | Lógico |
+| 2 | FTJ_TIPO | Entero corto |
 | 3 | FTJ_DESCRIPCION | Texto(40) |
-| 4 | FTJ_STATUS | Entero corto |
+| 4 | FTJ_STATUS | Lógico |
 | 5 | FTJ_IMAGEN | Gráfico |
 | 6 | FTJ_RETENCION | Decimal (BCD) |
 | 7 | FTJ_TABLADEIMPUESTO | Blob |
 | 8 | FTJ_DIFERIMIENTO | Entero |
-| 9 | FTJ_FLAGULTOPERACION | Entero corto |
-| 10 | FTJ_USADO | Entero corto |
+| 9 | FTJ_FLAGULTOPERACION | Lógico |
+| 10 | FTJ_USADO | Lógico |
 | 11 | FTJ_MONEDA | Texto(30) |
 | 12 | BASE_AUTOINCREMENT | Autoincremento |
 
@@ -3829,13 +3830,13 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 1 | FRET_CODIGO | Autoincremento |
 | 2 | FRET_DESCRIPCION | Texto(100) |
 | 3 | FRET_CORRELATIVO | Entero |
-| 4 | FRET_ACTIVARCORRELATIVO | Entero corto |
+| 4 | FRET_ACTIVARCORRELATIVO | Lógico |
 | 5 | FRET_FORMATOIMPRESION | Texto(255) |
 | 6 | FRET_CTACOMPRAS | Texto(50) |
 | 7 | FRET_CTAVTAS | Texto(50) |
-| 8 | FRET_READONLY | Entero corto |
+| 8 | FRET_READONLY | Lógico |
 | 9 | FRET_CORRELATIVOCXP | Entero |
-| 10 | FRET_ACTIVARCORRELATIVOCXP | Entero corto |
+| 10 | FRET_ACTIVARCORRELATIVOCXP | Lógico |
 | 11 | FRET_FORMATOIMPRESIONCXP | Texto(255) |
 
 ## STipoRetencionDetalle
@@ -3850,7 +3851,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 4 | FRETD_BASE | Número |
 | 5 | FRETD_MAYORQUE | Número |
 | 6 | FRETD_SUSTRAENDO | Número |
-| 7 | FRETD_TIPOSUSTRAENDO | Lógico |
+| 7 | FRETD_TIPOSUSTRAENDO | Entero corto |
 | 8 | FRETD_CODECLASIFICA | Entero |
 | 9 | FRETD_REFERENCIA | Texto(25) |
 | 10 | FRETD_TABLARETENCION | Blob |
@@ -3861,7 +3862,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 
 | # | Campo | Tipo |
 |---|---|---|
-| 1 | FTC_TIPO | Lógico |
+| 1 | FTC_TIPO | Entero corto |
 | 2 | FTC_CODIGO | Texto(30) |
 | 3 | FTC_NUMERO | Texto(20) |
 | 4 | FTC_FECHA | Fecha y hora |
@@ -3886,22 +3887,22 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FV_CODIGO | Texto(30) |
 | 2 | FV_DESCRIPCION | Texto(50) |
-| 3 | FV_STATUS | Entero corto |
-| 4 | FV_CLASIFICACION | Entero corto |
+| 3 | FV_STATUS | Lógico |
+| 4 | FV_CLASIFICACION | Lógico |
 | 5 | FV_CLAVE | Texto(20) |
-| 6 | FV_TIPO | Lógico |
+| 6 | FV_TIPO | Entero corto |
 | 7 | FV_DESCRIPCIONDETALLADA | Memo |
 | 8 | FV_DIRECCION | Memo |
 | 9 | FV_TELEFONOS | Texto(40) |
 | 10 | FV_EMAIL | Texto(40) |
-| 11 | FV_TIENEPRECIO | Entero corto |
-| 12 | FV_TIENEVENTA | Entero corto |
-| 13 | FV_TIENECOBRO | Entero corto |
-| 14 | FV_TIENETABLAUTILIDAD | Entero corto |
-| 15 | FV_TIENECATEGORIA | Entero corto |
-| 16 | FV_FLAGTABLAUTILIDAD | Entero corto |
-| 17 | FV_TIENETOLERANCIA | Entero corto |
-| 18 | FV_FLAGTOLERANCIA | Entero corto |
+| 11 | FV_TIENEPRECIO | Lógico |
+| 12 | FV_TIENEVENTA | Lógico |
+| 13 | FV_TIENECOBRO | Lógico |
+| 14 | FV_TIENETABLAUTILIDAD | Lógico |
+| 15 | FV_TIENECATEGORIA | Lógico |
+| 16 | FV_FLAGTABLAUTILIDAD | Lógico |
+| 17 | FV_TIENETOLERANCIA | Lógico |
+| 18 | FV_FLAGTOLERANCIA | Lógico |
 | 19 | FV_INDEXPORCENT | Entero |
 | 20 | FV_COMISIONVTA1 | Número (moneda) |
 | 21 | FV_COMISIONVTA2 | Número (moneda) |
@@ -3922,7 +3923,7 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 | 36 | FV_TABLATOLERANCIA | Blob |
 | 37 | FV_TABLAUTILIDAD | Blob |
 | 38 | FV_ZONAVENTA | Texto(50) |
-| 39 | FV_SUPERVISOR | Entero corto |
+| 39 | FV_SUPERVISOR | Lógico |
 | 40 | FV_GRUPO | Texto(50) |
 | 41 | BASE_AUTOINCREMENT | Autoincremento |
 | 42 | FV_SERIE | Texto(20) |
@@ -3959,8 +3960,8 @@ Generado el 2026-12-08 leyendo **solo las cabeceras** de los archivos `.dat` (ca
 |---|---|---|
 | 1 | FZ_CODIGO | Texto(20) |
 | 2 | FZ_DESCRIPCION | Texto(40) |
-| 3 | FZ_STATUS | Entero corto |
-| 4 | FZ_TIPO | Lógico |
+| 3 | FZ_STATUS | Lógico |
+| 4 | FZ_TIPO | Entero corto |
 | 5 | FZ_DESCRIPCIONDETALLADA | Memo |
 | 6 | FZ_NROCLIENTES | Entero |
 | 7 | BASE_AUTOINCREMENT | Autoincremento |

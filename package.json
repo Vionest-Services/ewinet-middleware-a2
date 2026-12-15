@@ -12,6 +12,7 @@
     "test": "tsc -p tsconfig.json && mocha --timeout 20000 \"build-pruebas/tests/**/*.test.js\"",
     "start": "node dist/index.js",
     "diagnostico": "node dist/diagnostico.js",
+    "esquema": "node dist/esquema.js",
     "paquete": "npm run build && node scripts/empaquetar.js paquete"
   },
   "devDependencies": {

@@ -15,17 +15,15 @@ async function main() {
   const api = new ClienteApi(config, log);
   const sincronizador = new Sincronizador(config, fuente, api, new AlmacenEstado(config.ESTADO_DIR), log);
 
-  // Consultas: una que escriba (o que no sea SELECT) impide arrancar.
-  const consultas = await sincronizador.validarConsultas();
-  const faltan = consultas.filter((c) => !c.presente).map((c) => c.entidad);
-  if (faltan.length) log.warn({ faltan }, 'Consultas sin archivo en consultas\\: esas entidades no se sincronizan');
-
   const venceJwt = api.vencimientoJwt();
   if (venceJwt && venceJwt.getTime() - Date.now() < 14 * 86_400_000) {
     log.warn({ venceEn: venceJwt.toISOString() }, 'El JWT para la API vence en menos de 14 días: pida uno nuevo');
   }
 
-  log.info({ node: process.version, motor: config.A2_DB_MOTOR, intervaloMin: config.INTERVALO_MIN, api: config.EWINET_API_URL }, 'Middleware de a2 en línea (solo lectura)');
+  log.info(
+    { node: process.version, motor: config.A2_DB_MOTOR, datos: config.A2_DATOS_DIR, entidades: config.ENTIDADES, intervaloMin: config.INTERVALO_MIN, api: config.EWINET_API_URL },
+    'Middleware de a2 en línea (solo lectura)',
+  );
   await sincronizador.iniciar();
 
   let cerrando = false;

@@ -20,7 +20,7 @@ export async function escribirJson(dir: string, id: string, filas: unknown[]) {
 }
 
 export function config(extra: Record<string, string> = {}): Config {
-  return leerConfig({ NODE_ENV: 'test', A2_DB_MOTOR: 'json', ...extra } as NodeJS.ProcessEnv);
+  return leerConfig({ NODE_ENV: 'test', A2_DB_MOTOR: 'json', ENTIDADES: 'zonas,planes,clientes,contratos,facturas,cobros,tasas', ...extra } as NodeJS.ProcessEnv);
 }
 
 /** Comprueba que `real` tenga al menos los campos de `esperado` con esos valores. */

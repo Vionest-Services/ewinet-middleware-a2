@@ -2,7 +2,7 @@
 
 Resultado de revisar la copia de a2 entregada (`a2-data`, `a2Softway` y un `.7z`): hechos verificados sobre los
 archivos reales. Dónde están los datos y cómo conectarse está en [01](01-metodo-de-extraccion.md); el esquema de las
-112 tablas, en [05-esquema-tablas-a2.md](05-esquema-tablas-a2.md); las consultas, en `consultas\`.
+112 tablas, en [05-esquema-tablas-a2.md](05-esquema-tablas-a2.md); las consultas, en `src\fuentes\consultasA2.ts`.
 
 ## Resumen
 
@@ -17,6 +17,8 @@ archivos reales. Dónde están los datos y cómo conectarse está en [01](01-met
    pueden extraer**; **planes y contratos no**, porque a2 no guarda campos que el contrato v1.0 exige (§5).
 5. a2 guarda los montos **en bolívares** y la tasa de cada factura; los USD se calculan con esa tasa.
 6. a2 guarda la **fecha vacía como 1899-12-30**. El middleware la trata como ausente.
+7. El **formato de los archivos se descifró por completo** (§2.1), memos incluidos: el middleware los lee con su
+   propio lector, sin el driver ODBC de pago ([01](01-metodo-de-extraccion.md) §4).
 
 ---
 
@@ -32,11 +34,8 @@ con los datos de `Empre001`); de `a2Softway\a2Softway\`, solo su configuración 
 - **Ningún dato personal** (nombres, RIF, correos, teléfonos, cuentas, referencias) se copió a esta
   documentación ni al repositorio: solo totales, códigos y nombres de campos.
 
-**Formato de DBISAM deducido** (comprobado con la tabla de monedas, cuyo contenido es público: dólar a
-889,58 Bs actualizado el 2026-11-19):
-- Cabecera de 512 bytes, luego 768 bytes por campo (nombre, tipo, largo, posición) y registros de largo fijo.
-- Antes de cada valor hay 1 byte que indica si es nulo.
-- Fecha = días desde el 01-01-0001; fecha y hora = milisegundos desde esa fecha; texto en Windows-1252.
+**Formato de DBISAM:** se dedujo de los bytes de las tablas y se comprobó primero con la tabla de monedas, cuyo
+contenido es público (dólar a 889,58 Bs actualizado el 2026-11-19). El detalle está en §2.1.
 
 ## 2. Infraestructura encontrada
 
@@ -44,11 +43,11 @@ con los datos de `Empre001`); de `a2Softway\a2Softway\`, solo su configuración 
 |---|---|
 | Programa | **a2 Herramienta Administrativa 13.01.0** (según `Leeme.txt` y los boletines) |
 | Motor | **DBISAM 4** (por la estructura de la cabecera; versión exacta por confirmar con a2Softway): archivos `.dat` / `.idx` / `.blb`. Tablas sin cifrar y con la firma estándar de DBISAM (`DBISAM_SIG`) |
-| Candados | a2 (`A2Admin.exe`, sus DLL y `a2Server.exe`) usa el archivo **`a2Server.lck`**, no el `dbisam.lck` predeterminado. En la carpeta de datos de la copia están los dos ([01](01-metodo-de-extraccion.md) §3) |
+| Candados | a2 (`A2Admin.exe`, sus DLL y `a2Server.exe`) usa el archivo **`a2Server.lck`**, no el `dbisam.lck` predeterminado. En la carpeta de datos de la copia están los dos. El lector del middleware no usa ninguno ([01](01-metodo-de-extraccion.md) §6) |
 | Servidor | `a2Softway\Server\a2Server.exe` + `a2Server.ini`: puerto **12005**, administración **12006**, escucha en **todas las direcciones** (`Server Address` vacío), `Configuration Password` y **`Encryption Password`** definidas, `Large File Support=1`. Su registro muestra que se ha usado |
 | Usuarios del servidor | En `a2Server.scf` (cifrado con la contraseña de configuración). No se pudo leer, y no se intentó |
 | Empresas | Una sola, `Empre001`. El registro `sempresas.dat` (carpeta del programa) guarda la carpeta de datos (`FE_DIRDATOS`), el tipo de conexión (`FE_TIPOCONEXION` = 0) y la dirección de a2Server (`127.0.0.1:12005`). En producción: `\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA\`, la carpeta que las PCs ven como `S:` |
-| Driver ODBC | **No hay** driver ODBC de DBISAM en ninguna de las carpetas recibidas ([01](01-metodo-de-extraccion.md) §4) |
+| Lectura desde fuera de a2 | No hay driver ODBC de DBISAM en las carpetas recibidas, y el de Elevate Software es de pago. El middleware usa su propio lector (§2.1). La única alternativa de código abierto, *pydbisam*, no lee memos ([01](01-metodo-de-extraccion.md) §4) |
 | Datos actuales | `Empre001\Data`: 112 tablas con estructura legible. Las grandes: `Scuentasxcobrar` 154 MB, `SOperacionInv` 63 MB, `STransCuentas` 34 MB, `SDetalleVenta` 21 MB, `Sclientes` 9,5 MB |
 | Histórico | `Empre001\HISTORIA\PERIODO_1…20` (cierres de ejercicio, 2–320 MB cada uno) y `CONCILIACIONES` |
 | Licencia | `logger.log` muestra que a2 verifica su licencia en `http://app.a2softway.com.ve` (salida por el puerto 80). **No lo bloquee** al configurar el firewall |
@@ -56,6 +55,45 @@ con los datos de `Empre001`); de `a2Softway\a2Softway\`, solo su configuración 
 > **Seguridad:** el servidor de a2 escucha en todas las direcciones. Si otros equipos de la oficina usan a2 contra
 > esta VM, el 12005 puede estar abierto, pero **solo para la red local**. Nunca debe verse desde internet.
 > `deploy\revisar-vm.ps1` lo revisa.
+
+### 2.1 Formato de los archivos (lo que usa el lector del middleware)
+
+Descifrado sobre la copia, leyendo los bytes de las tablas, sin programas de a2 ni de Elevate Software. Lo
+implementa `src\fuentes\dbisam.ts`; `tests\tablaDbisam.ts` escribe tablas de prueba con este mismo formato.
+
+**`<tabla>.dat`** (números en hexadecimal, enteros en little-endian):
+
+| Posición | Bytes | Qué es |
+|---|---|---|
+| `0x09` | 16 | Firma de DBISAM 4: `8abe8e592364cb403d71d2e3bc64d001`. Igual en las 112 tablas (no están cifradas) |
+| `0x29` | 4 | Registros vigentes. Coincide con los leídos en las 7 tablas que usa el middleware |
+| `0x2D` | 2 | Bytes por registro |
+| `0x2F` | 2 | Cantidad de campos |
+| `0x3F` | 8 | Marca de la última modificación. El lector la compara antes y después de leer |
+| `0x200` | 768 por campo | Descriptor: `+0x02` largo del nombre, `+0x03` nombre (Windows-1252; hay nombres con tilde), `+0xA4` tipo, `+0xA5` subtipo, `+0xA6` largo declarado, `+0xA9` bytes del valor, `+0xAC` posición en el registro |
+
+Después vienen los registros, de largo fijo. Si el byte 0 de un registro no es 0, el registro está borrado (en la
+copia no hay ninguno). En la posición de cada campo hay 1 byte de nulo (0 = nulo) y después el valor.
+
+| Tipo | Qué es | Cómo se guarda |
+|---|---|---|
+| 1 | Texto | largo + 1 bytes, termina en 0, Windows-1252 |
+| 2 | Fecha | entero de 4 bytes: días, con el 01-01-0001 como día 1 (el 01-01-1970 es el día 719.163) |
+| 3 | Memo | 4 bytes con el primer bloque en el `.blb` y 4 con el id del memo. Subtipo 22 = texto; 0 y 26 = binario |
+| 4 | Lógico | 2 bytes; distinto de 0 = verdadero (en toda la copia, estos campos solo tienen 0 o 1). `FZ_STATUS`, `FC_STATUS` y `FI_STATUS` son de este tipo |
+| 5 | Entero corto | 2 bytes con signo (llegan a 6.949 en la copia) |
+| 6 | Entero | 4 bytes con signo (subtipo 29 = autoincremento) |
+| 7 | Real | número IEEE de 8 bytes (subtipo 21 = moneda) |
+| 8 | BCD | No se usa en las consultas; el lector no lo lee |
+| 10 | Hora | entero de 4 bytes: milisegundos desde la medianoche |
+| 11 | Fecha y hora | número IEEE de 8 bytes: milisegundos desde el 31-12-0000 |
+
+**`<tabla>.blb`** (memos): bloques de 512 bytes. Cada bloque empieza con el bloque anterior (`0x00`), el siguiente
+(`0x04`, 0 = último) y los bytes de datos que lleva (`0x08`); el primero, además, con el id del memo (`0x0A`) y el
+largo total (`0x0E`). Los datos van desde el byte 18 (494 por bloque). Comprobado con un memo de 590 bytes (dos
+bloques) y con las direcciones de los clientes (2.593 de 2.598 tienen).
+
+**`<tabla>.idx`** (índices): el lector no los usa.
 
 ## 3. Tablas que interesan (resumen)
 
@@ -86,22 +124,23 @@ Esquema completo en [05-esquema-tablas-a2.md](05-esquema-tablas-a2.md). Filas co
 
 ## 4. De dónde sale cada entidad del contrato
 
-Consultas en DBISAM SQL, validadas sobre la copia. Las de `consultas\` se cargan; las de `consultas\pendientes\`
-no, hasta resolver lo que indica la tabla. La prueba con la base real es `dist\diagnostico.js` en la VM.
+Consultas en `src\fuentes\consultasA2.ts` (TypeScript sobre el lector propio), validadas sobre la copia. Las
+activas están en `ENTIDADES` por defecto; las pendientes no, hasta resolver lo que indica la tabla. La prueba con
+la base real es `dist\diagnostico.js` en la VM.
 
 | Entidad | Origen en a2 | Confianza | Consulta |
 |---|---|---|---|
-| ZONAS | `Szonas` | Alta | `consultas\zonas.sql` |
-| PLANES | `Sinventario` (categoría `COT`) + `a2InvCostosPrecios` | Baja | `pendientes\planes.sql`: faltan velocidades (§5) |
-| CLIENTES | `Sclientes` | Alta | `consultas\clientes.sql` |
-| CONTRATOS | `Scargosfijos` + `Sclientes` | Baja | `pendientes\contratos.sql`: faltan fecha de inicio y precio (§5) |
-| FACTURAS | `Scuentasxcobrar` tipo 1 + `SOperacionInv` tipo 11 + deuda tipo 54 | Media | `consultas\facturas.sql` |
-| RENGLONES | `SDetalleVenta` tipo 11 | Alta | `consultas\facturas_renglones.sql` |
-| COBROS | `Scuentasxcobrar` tipo 4 → deuda 54 → factura 1 | Media | `consultas\cobros.sql`, **sin referencia ni banco** (§5) |
-| TASAS | `Smoneda` (dólar) | Alta en el dato | `pendientes\tasas.sql`: decidir antes (§5) |
+| ZONAS | `Szonas` | Alta | `zonas` |
+| PLANES | `Sinventario` (categoría `COT`) + `a2InvCostosPrecios` | Baja | `planes` (pendiente): faltan velocidades (§5) |
+| CLIENTES | `Sclientes` | Alta | `clientes` |
+| CONTRATOS | `Scargosfijos` + `Sclientes` | Baja | `contratos` (pendiente): faltan fecha de inicio y precio (§5) |
+| FACTURAS | `Scuentasxcobrar` tipo 1 + `SOperacionInv` tipo 11 + deuda tipo 54 | Media | `facturas` |
+| RENGLONES | `SDetalleVenta` tipo 11 | Alta | `facturas_renglones` |
+| COBROS | `Scuentasxcobrar` tipo 4 → deuda 54 → factura 1 | Media | `cobros`, **sin referencia ni banco** (§5) |
+| TASAS | `Smoneda` (dólar) | Alta en el dato | `tasas` (pendiente): decidir antes (§5) |
 
 ### 4.1 Zonas
-`FZ_CODIGO` (máx. 2 caracteres), `FZ_DESCRIPCION`, activa si `FZ_STATUS = 1` (5 de 18). El `FC_ZONA` de los
+`FZ_CODIGO` (máx. 2 caracteres), `FZ_DESCRIPCION`, activa si `FZ_STATUS` (lógico) es verdadero (5 de 18). El `FC_ZONA` de los
 2.598 clientes coincide siempre con un `FZ_CODIGO`.
 
 ### 4.2 Planes
@@ -111,8 +150,8 @@ MILL8, MILL4, RES1MB, RES20…). La velocidad **solo está escrita en el nombre*
 son planes (p. ej. alquiler de equipo).
 
 ### 4.3 Clientes
-`FC_STATUS = 1` es **ACTIVO**: de los 773 clientes con 1, 746 tuvieron factura en oct–nov 2026; de los 1.825
-con 0, solo 46. a2 no tiene «suspendido». Hay RIF en 2.594 clientes, correo en 2.164 y teléfono en 2.521.
+`FC_STATUS` (lógico) verdadero es **ACTIVO**: de los 773 clientes activos, 746 tuvieron factura en oct–nov 2026;
+de los 1.825 inactivos, solo 46. a2 no tiene «suspendido». Hay RIF en 2.594 clientes, correo en 2.164 y teléfono en 2.521.
 `FC_TELEFONO` admite 40 caracteres (21 clientes superan los 30 del contrato: se recortan) y
 `FC_FECHAINICIO` está vacía en el 94 %.
 
@@ -131,10 +170,10 @@ no indica vigencia, así que no sirven como estado.
 - **Saldo** = suma de `FCC_SALDODOCUMENTO` de las deudas tipo 54 (del mismo cliente) que apuntan a la factura.
   En 332 facturas desde junio-2026 hay más de una deuda por factura; por eso el borrador las suma. El 13 % de
   las recientes (213 de 1.612) no tiene deuda: para esas se usa el saldo de la propia factura, que en la copia
-  es igual al total. Una factura reciente tiene saldo mayor que el total: el middleware la rechaza y la
-  reporta en `dist\diagnostico.js`.
-- El borrador agrupa por los **alias** de las columnas: DBISAM exige que todo lo del `GROUP BY` esté en el
-  `SELECT`. Simulado sobre la copia: 1.612 facturas recientes, una fila por número, ninguna sin saldo.
+  es igual al total. 21 facturas de toda la historia (12 de 2025 y 9 de 2026, una de ellas reciente) tienen saldo
+  mayor que el total: el middleware las rechaza y las reporta en el registro y en `dist\diagnostico.js`.
+- La consulta agrupa por factura y suma las deudas: una fila por número. Sobre la copia salen 19.945 facturas
+  en toda la historia, con 19.945 números distintos, y ninguna reciente queda sin saldo.
 - **Número de control** = `SOperacionInv.FTI_NUMEROCONTROL`.
 - **Renglones** = `SDetalleVenta` tipo 11 (`FDI_DOCUMENTO` = número de factura en el 100 % de la muestra).
   `FDI_PRECIOCONDESCUENTO` es el precio unitario sin IVA (base = Σ precio × cantidad en 407 de 408 casos).
@@ -171,9 +210,10 @@ historial**: solo la tasa actual.
 
 ## 6. Qué falta confirmar (con a2Softway o con quien opera a2)
 
-1. Si las PCs trabajan **por a2Server o directo sobre la carpeta** compartida (lo mide `deploy\revisar-vm.ps1`). En
-   modo Remoto: el nombre de la base de datos en a2Server y un **usuario de solo lectura**.
-2. El **driver ODBC de DBISAM 4**: si a2Softway lo tiene o hay que comprarlo, y la versión exacta de DBISAM.
+1. Que a2 cambia la **marca de la cabecera** cada vez que guarda (la copia está quieta; se comprueba en la VM,
+   [03](03-instalacion-windows-2008r2.md) paso 9).
+2. Si a2Softway piensa cambiar la versión de DBISAM o cifrar las tablas: el lector dejaría de leerlas (lo avisa en
+   vez de leer mal).
 3. Significado de los tipos de transacción 2, 5, 6, 7, 9 y 55.
 4. Cómo se une un pago (tipo 4) con su movimiento bancario en `STransCuentas`.
 5. Qué **nivel de precio** se cobra a cada cliente y en qué moneda está.

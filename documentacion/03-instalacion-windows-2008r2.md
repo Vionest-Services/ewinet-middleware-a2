@@ -13,10 +13,12 @@ lo que trae Windows Server 2008 R2.
 |---|---|
 | Node.js 12.22.12, zip de 64 bits | `https://nodejs.org/dist/v12.22.12/node-v12.22.12-win-x64.zip` y `SHASUMS256.txt` de la misma carpeta. Descárguelos en otra PC y cópielos: el navegador de la VM es antiguo |
 | NSSM 2.24 (convierte el programa en servicio) | `https://nssm.cc/release/nssm-2.24.zip` |
-| Driver ODBC de DBISAM 4 | Elevate Software o a2Softway ([01](01-metodo-de-extraccion.md) §4) |
 | El paquete del middleware | La carpeta `paquete`, que se arma con Docker en la PC de desarrollo ([02](02-documentacion-middleware.md) §3.3) |
 | El JWT de ingesta | Lo emite la API ([02](02-documentacion-middleware.md) §3.1) |
-| Solo en modo Remoto: usuario de a2Server, `Encryption Password` y nombre de la base de datos | Quien administra a2, o a2Softway |
+| Solo si los datos de a2 están en **otro** servidor: una cuenta de Windows con lectura en esa carpeta | Quien administra la red |
+
+No hace falta ningún driver, licencia ni programa de a2: el middleware lee los archivos de a2 con su propio lector
+([01](01-metodo-de-extraccion.md) §4).
 
 Antes de descomprimir un zip copiado desde otra PC: clic derecho → **Propiedades** → **Desbloquear**. Si no, Windows
 marca los archivos como descargados de internet.
@@ -44,7 +46,7 @@ No hace falta cambiar la zona horaria de Windows: el middleware calcula la hora 
 
 1. Copie el **contenido** de la carpeta `paquete` a `C:\ewinet\middleware-a2` (debe quedar
    `C:\ewinet\middleware-a2\dist\index.js`).
-2. Ejecute la revisión. Solo lee: no cambia nada ni abre las tablas de a2.
+2. Ejecute la revisión. Solo lee: no cambia nada, no toma candados y de las tablas de a2 solo lee la cabecera.
 
 ```bat
 cd C:\ewinet\middleware-a2
@@ -56,9 +58,9 @@ Lo que debe mirar en el resultado:
 | Sección | Qué dice | Qué hacer |
 |---|---|---|
 | 1. Sistema | Versión de Windows (debe ser 6.1, es decir, 2008 R2) y si ya hay Node | Si no es 6.1, avise antes de seguir |
-| 2. Datos de a2 | En qué carpeta está `Scuentasxcobrar.dat`, qué rutas tiene registradas `sempresas.dat` y las carpetas compartidas | Anote la carpeta de datos: es el catálogo del DSN en modo Local |
-| 3. Modo de trabajo | Si a2Server corre y tiene clientes, o si las PCs abren la carpeta compartida | Define el modo: Remoto o Local ([01](01-metodo-de-extraccion.md) §3). Si dice que a2Server corre sin clientes, repítalo en horario de oficina |
-| 4. Driver ODBC | Si el driver de DBISAM está instalado | Si no, paso 5 |
+| 2. Datos de a2 | En qué carpeta está `Scuentasxcobrar.dat`, qué rutas tiene registradas `sempresas.dat` y las carpetas compartidas | Anote la carpeta de datos: va en `A2_DATOS_DIR` (paso 6) |
+| 3. Modo de trabajo | Si a2Server corre y tiene clientes, o si las PCs abren la carpeta compartida | Informativo: el middleware lee igual en los dos casos ([01](01-metodo-de-extraccion.md) §3). Si dice que no hay datos en esta VM, están en otro servidor (paso 5) |
+| 4. Lectura de las tablas | Firma de DBISAM 4, registros y tamaño de cada tabla que usa el middleware | Todas deben salir `[OK]`. Si una no es «DBISAM 4 sin cifrar», avise antes de seguir: el lector no la entiende. Si los datos están en otro servidor, repita con `-Datos \\servidor\…\Data` |
 | 5. Salida a la API | Si la VM llega al puerto 443 de `apicobranza.ewinet.com` | Si no, hay que abrir la salida en el firewall de la red. El middleware no usa proxy |
 | 6. Firewall | Si los puertos de a2Server (12005/12006) están abiertos a cualquier origen | Si es así, limítelos a la red de la oficina |
 
@@ -82,18 +84,14 @@ Lo que debe mirar en el resultado:
 Descomprima `nssm-2.24.zip` y copie la carpeta `win64` a `C:\ewinet\nssm` (debe quedar
 `C:\ewinet\nssm\win64\nssm.exe`).
 
-## Paso 5 · Driver ODBC, DSN y permisos sobre los datos
+## Paso 5 · Permiso de lectura sobre los datos de a2
 
-1. Instale el driver ODBC de DBISAM 4.
-2. Cree el DSN de sistema `a2lectura`, de **solo lectura**, con `C:\Windows\SysWOW64\odbcad32.exe` (el de 32 bits),
-   en el modo que indicó el paso 2. Instrucciones: [01](01-metodo-de-extraccion.md) §5.
-3. Elija la cuenta con que correrá el servicio:
+Elija la cuenta con que correrá el servicio:
 
-| Caso | Cuenta | Permiso que necesita |
+| Dónde están los datos | Cuenta | Permiso que necesita |
 |---|---|---|
-| Modo Remoto (a2Server en esta VM) | `LocalService` (la que usa el instalador por defecto) | Ninguno sobre los datos: lee a través de a2Server |
-| Modo Local, datos **en esta VM** | `LocalService` | Lectura sobre la carpeta de datos (comando de abajo) |
-| Modo Local, datos en **otro** servidor (`\\…\A2\…`) | Una cuenta propia, por ejemplo `DOMINIO\ewinet-lector`. Sin dominio: una cuenta local con el mismo nombre y la misma contraseña en los dos equipos | Lectura sobre el recurso compartido y la carpeta. `LocalService` no puede entrar a carpetas de la red |
+| **En esta VM** (a2 trabaje con a2Server o con la carpeta compartida) | `LocalService` (la que usa el instalador por defecto) | Lectura sobre la carpeta de datos (comando de abajo) |
+| En **otro** servidor (`\\…\A2\…`) | Una cuenta propia, por ejemplo `DOMINIO\ewinet-lector`. Sin dominio: una cuenta local con el mismo nombre y la misma contraseña en los dos equipos | Lectura sobre el recurso compartido y la carpeta. `LocalService` no puede entrar a carpetas de la red |
 
 Para `LocalService` con los datos en esta VM (cambie la ruta por la que mostró el paso 2):
 
@@ -102,7 +100,7 @@ icacls "D:\A2\A2SOFTWAY\EMPRE001\DATA" /grant *S-1-5-19:(OI)(CI)R
 ```
 
 Dé **solo lectura** (`R`), nunca modificar: así, aunque algo fallara, Windows no permitiría escribir en los datos de
-a2, y DBISAM trata la base como de solo lectura.
+a2.
 
 ## Paso 6 · Configurar el `.env`
 
@@ -115,7 +113,7 @@ notepad .env
 Complete al menos:
 
 - `EWINET_JWT=` el token de ingesta (una sola línea, sin espacios).
-- `A2_ODBC_CONEXION=DSN=a2lectura` (o la cadena completa de `.env.example`).
+- `A2_DATOS_DIR=` la carpeta de datos que mostró el paso 2 (por ejemplo `D:\A2\A2SOFTWAY\EMPRE001\DATA`).
 
 El resto de los valores por defecto sirven. El `.env` no se copia a ningún otro lado ni se sube al repositorio.
 
@@ -126,7 +124,7 @@ cd C:\ewinet\middleware-a2
 C:\ewinet\node\node.exe dist\diagnostico.js
 ```
 
-Revisa, en orden: 1) la configuración, 2) la conexión de solo lectura a a2, 3) cada consulta (filas, registros que
+Revisa, en orden: 1) la configuración, 2) que se pueden abrir las tablas de a2 (registros y tamaño), 3) cada consulta (filas, registros que
 no cumplen el contrato y segundos que tardó; facturas y cobros, de los últimos 7 días) y 4) el JWT contra la API.
 Corrija hasta que no quede ningún `[FALLA]`.
 
@@ -170,15 +168,24 @@ type C:\ewinet\middleware-a2\estado\resumen.json
 - En el panel de E-Winet deben aparecer los clientes y las facturas. Si la API rechaza el JWT, el panel lo avisa en la
   campana.
 - Reinicie la VM una vez y compruebe que el servicio vuelve solo (tarda unos 2 minutos por el inicio retrasado).
+- **Compruebe que a2 marca sus cambios** (el lector se apoya en eso para no leer una tabla a medio guardar,
+  [01](01-metodo-de-extraccion.md) §4). En horario de oficina:
+  ```bat
+  C:\ewinet\node\node.exe C:\ewinet\middleware-a2\dist\esquema.js Scuentasxcobrar | find "marca"
+  ```
+  Repítalo después de que alguien registre una factura o un cobro en a2: la **marca de cambio** debe ser distinta.
+  Si no cambia, avise: el servicio sigue funcionando (el ciclo siguiente corrige cualquier lectura incompleta),
+  pero hay que revisarlo.
 
 ## Mantenimiento
 
 | Tarea | Cómo |
 |---|---|
-| Actualizar el middleware | Arme un paquete nuevo. En la VM: `C:\ewinet\nssm\win64\nssm.exe stop Ewinet-MiddlewareA2`, reemplace `dist\`, `consultas\`, `scripts\` y `deploy\` (no toque `.env`, `estado\` ni `logs\`) y `… nssm.exe start Ewinet-MiddlewareA2` |
+| Actualizar el middleware | Arme un paquete nuevo. En la VM: `C:\ewinet\nssm\win64\nssm.exe stop Ewinet-MiddlewareA2`, reemplace `dist\` y `deploy\` (no toque `.env`, `estado\` ni `logs\`) y `… nssm.exe start Ewinet-MiddlewareA2` |
 | Renovar el JWT | Cambie `EWINET_JWT` en el `.env` y `C:\ewinet\nssm\win64\nssm.exe restart Ewinet-MiddlewareA2` |
-| Activar una consulta pendiente | Muévala de `consultas\pendientes\` a `consultas\` y reinicie el servicio |
-| a2Softway actualizó a2 | Corra `dist\diagnostico.js`. Si una consulta falla por una columna, compare el esquema actual con [05](05-esquema-tablas-a2.md) usando `scripts\extraer-esquema.ps1` (solo estructura, sin datos; se ejecuta con el PowerShell de `C:\Windows\SysWOW64\WindowsPowerShell\v1.0\`) |
+| Activar una entidad pendiente | Agréguela a `ENTIDADES` en el `.env` y reinicie el servicio |
+| a2Softway actualizó a2 | Corra `dist\diagnostico.js`. Si falla por un campo o por la firma, saque la estructura actual con `C:\ewinet\node\node.exe dist\esquema.js > C:\ewinet\esquema-a2.md` (solo estructura, sin datos) y compárela con [05](05-esquema-tablas-a2.md) |
+| Reparar u optimizar tablas desde a2 | Detenga el servicio mientras tanto (`C:\ewinet\nssm\win64\nssm.exe stop Ewinet-MiddlewareA2`) y arránquelo al terminar. Si no, a2 puede decir que una tabla está en uso |
 | Quitar el servicio | `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\instalar-servicio.ps1 -Carpeta C:\ewinet\middleware-a2 -Nssm C:\ewinet\nssm\win64\nssm.exe -Quitar` |
 
 `estado\` guarda qué se entregó. Si se pierde, el servicio vuelve a enviar todo una vez; no se duplica nada.
@@ -189,9 +196,11 @@ type C:\ewinet\middleware-a2\estado\resumen.json
 |---|---|---|
 | `node.exe` no abre o dice que no es una aplicación válida | Zip equivocado o Windows sin actualizaciones | Use el zip `win-x64` de la 12.22.12. Si persiste, instale el Service Pack 1 y las actualizaciones de Windows |
 | «Configuración inválida» | Falta o sobra algo en el `.env` | El mensaje dice qué variable corregir |
-| «Lectura ODBC fallida» con *data source name not found* | El DSN se creó con el administrador de 64 bits o como DSN de usuario | Créelo con `C:\Windows\SysWOW64\odbcad32.exe`, en la pestaña DSN de sistema |
-| «Lectura ODBC fallida» al abrir una tabla (modo Local) | La cuenta no puede leer la carpeta de datos | Revise los permisos del paso 5 |
-| «Lectura ODBC fallida» al conectar (modo Remoto) | a2Server no está corriendo, o el usuario o la `Encryption Password` no coinciden | Revise el servicio de a2Server y los datos del DSN |
+| «No existe la tabla …» o *ENOENT* | `A2_DATOS_DIR` no es la carpeta de datos, o la cuenta del servicio no ve ese recurso de red | Corrija la ruta (paso 2) o use una cuenta con acceso (paso 5) |
+| *EACCES* o *EPERM* al abrir una tabla | La cuenta del servicio no puede leer la carpeta de datos | Revise los permisos del paso 5 |
+| *EBUSY* al abrir una tabla | a2 la tiene abierta en exclusiva (reparar u optimizar) | Se reintenta en el ciclo siguiente; no hace falta hacer nada |
+| «a2 la modificó durante 5 lecturas seguidas» | a2 guardaba sin parar en esa tabla | Se reintenta en el ciclo siguiente. Si pasa en todos los ciclos, avise |
+| «no tiene el campo …» o «no es una tabla DBISAM 4 sin cifrar» | a2Softway cambió las tablas o la versión de a2 | Vea «a2Softway actualizó a2» en Mantenimiento |
 | «La API rechazó el JWT» | Token vencido, revocado, mal copiado, o la hora de la VM está mal | Paso 1 (hora) y pida un token nuevo |
 | «tiempo de espera agotado» o *ECONNRESET* hacia la API | No hay salida al 443 (firewall o proxy de la red) | Sección 5 de `revision-vm.txt` |
 | Error de certificado (*unable to get local issuer certificate*) | La API cambió a una autoridad que Node 12 no conoce | Agregue el certificado raíz: `nssm set Ewinet-MiddlewareA2 AppEnvironmentExtra NODE_OPTIONS=--max-old-space-size=1536 NODE_EXTRA_CA_CERTS=C:\ewinet\raiz.pem` (repita `NODE_OPTIONS`: el comando reemplaza las variables anteriores) y reinicie el servicio |

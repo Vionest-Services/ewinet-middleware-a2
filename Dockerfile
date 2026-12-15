@@ -14,7 +14,6 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 COPY tests ./tests
 COPY scripts ./scripts
-COPY consultas ./consultas
 COPY deploy ./deploy
 COPY .env.example ./
 

@@ -15,11 +15,12 @@ Los detalles de cada tabla están en [04-hallazgos-a2.md](04-hallazgos-a2.md) y
    **`\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA`**: la carpeta compartida `A2` del servidor 172.16.0.252, que
    las PCs de la oficina ven como la unidad **`S:`**. `deploy\revisar-vm.ps1` confirma en la VM si esa carpeta
    está en ella y en qué disco.
-3. El middleware lee con el **driver ODBC de DBISAM 4** (32 bits). **No viene con a2**: hay que conseguirlo (§4).
-4. Hay dos formas de conectarse: por **a2Server** (modo Remoto) o abriendo la **carpeta** (modo Local). Cuál
-   usar depende de cómo trabaja a2 en la oficina; `deploy\revisar-vm.ps1` lo indica (§3).
-5. En cualquiera de los dos modos el acceso es de **solo lectura**: driver en `ReadOnly`, consultas que solo
-   pueden ser `SELECT` y, en modo Local, una cuenta de Windows que solo tiene permiso de lectura (§6).
+3. El middleware lee los archivos de a2 con un **lector propio de DBISAM 4** (§4): sin driver ODBC, sin
+   licencias y sin programas de terceros. Solo necesita la ruta de la carpeta de datos (`A2_DATOS_DIR`).
+4. Funciona igual si a2 trabaja con **a2Server** o si las PCs abren la **carpeta compartida**: en los dos casos
+   las tablas son archivos de una carpeta, y el middleware los lee directamente (§3).
+5. El acceso es de **solo lectura**: abre los archivos solo para leer, no toma candados (nunca frena a a2) y la
+   cuenta de Windows del servicio solo tiene permiso de lectura sobre la carpeta (§6).
 
 ## 1. Qué hay en las carpetas recibidas
 
@@ -31,7 +32,7 @@ Los detalles de cada tabla están en [04-hallazgos-a2.md](04-hallazgos-a2.md) y
 | `a2Softway\a2Softway\` | Solo el programa (con su instalador `Instala.exe`), sin datos. Su `SEmpresas.Dat` tiene la configuración de producción (§2) |
 | `a2DiarioHM … .7z` | Respaldo de a2 Contabilidad. No tiene datos de cobranza |
 
-En ninguna de las carpetas hay un driver ODBC de DBISAM.
+El middleware no usa ninguno de estos programas: lee los archivos de `Empre001\Data`.
 
 ## 2. Dónde están los datos
 
@@ -60,80 +61,79 @@ dir D:\Scuentasxcobrar.dat /s /b
 
 - Si la VM es 172.16.0.252, `net share` muestra en qué carpeta local está el recurso `A2`, y los datos están en
   `<esa carpeta>\A2SOFTWAY\EMPRE001\DATA`.
-- Si la VM es otra máquina, el middleware lee por la red (`\\172.16.0.252\A2\…`) o por a2Server, y la cuenta del
-  servicio necesita acceso a ese recurso (ver [03](03-instalacion-windows-2008r2.md), paso 5).
+- Si la VM es otra máquina, el middleware lee por la red (`\\172.16.0.252\A2\…`), y el servicio necesita una
+  cuenta con permiso de lectura en ese recurso (ver [03](03-instalacion-windows-2008r2.md), pasos 5 y 8).
 
-## 3. Cómo trabaja a2 y qué modo usar
+## 3. Cómo trabaja a2 (y por qué no importa para el middleware)
 
 **Lo verificado en los archivos:**
 
-- a2 trae su propio servidor DBISAM, `a2Server.exe` (puerto 12005; administración, 12006; conexión cifrada con la
-  `Encryption Password` de `a2Server.ini`). Su registro en la copia muestra que se ha usado.
-- En las dos copias de `sempresas.dat` el tipo de conexión es `0`. El configurador de a2 tiene una casilla
-  «TipoConexion» para trabajar con a2Server; lo más probable es que `0` sea la casilla sin marcar, es decir, que
-  las PCs abran las tablas directo en `S:`. Falta confirmarlo en la oficina, y eso es lo que mide el script.
-- **Archivo de candados.** a2 (`A2Admin.exe`, sus DLL y `a2Server.exe`) configura DBISAM para coordinar los
-  candados en el archivo **`a2Server.lck`** de la carpeta de datos, no en el `dbisam.lck` que usa DBISAM por
-  defecto. El driver ODBC en modo Local usa `dbisam.lck` y el manual no ofrece forma de cambiarlo. En la carpeta
-  de la copia están los dos archivos.
+- a2 trae su propio servidor DBISAM, `a2Server.exe` (puerto 12005; administración, 12006). Su registro en la
+  copia muestra que se ha usado.
+- En las dos copias de `sempresas.dat` el tipo de conexión es `0`. Lo más probable es que las PCs abran las
+  tablas directo en `S:`; `deploy\revisar-vm.ps1` lo confirma en la oficina.
+- a2 coordina sus candados en el archivo **`a2Server.lck`** de la carpeta de datos.
 
-**Consecuencia:**
+**Para el middleware da igual:** con a2Server o sin él, las tablas son los mismos archivos `.dat` y `.blb` de la
+carpeta de datos, y el middleware los lee directamente. No necesita a2Server, ni usuarios ni claves de a2, y no
+participa en los candados de a2.
 
-| Modo | Cómo lee | A favor | En contra |
-|---|---|---|---|
-| **Remoto** (por a2Server) | ODBC → `127.0.0.1:12005`, conexión cifrada | Lectura coordinada con a2: a2Server usa los mismos candados (`a2Server.lck`) | a2Server tiene que estar corriendo en la VM. Hacen falta un usuario de a2Server, la `Encryption Password` y el nombre de la base de datos en el servidor. Cada consulta frena por un instante las escrituras de a2 sobre esa tabla |
-| **Local** (por la carpeta) | ODBC abre la carpeta `Data` con `ReadOnly=True` | No necesita credenciales de a2 ni a2Server. **Nunca frena a a2**: sus candados van en otro archivo | Una lectura que coincide con el momento exacto en que a2 guarda puede salir incompleta o fallar. El ciclo siguiente (10 minutos) la corrige, y la pasada diaria lo revisa todo. La cuenta del servicio necesita leer la carpeta |
+## 4. El lector propio de DBISAM (sin driver ni licencia)
 
-**Qué usar:** lo que diga `deploy\revisar-vm.ps1`:
+**Por qué:** la única forma «oficial» de leer DBISAM desde fuera de a2 es el driver ODBC de Elevate Software,
+que se paga (desde 269 USD en diciembre de 2026) y no viene con a2. La empresa no pagará licencias. La única
+alternativa de código abierto encontrada es *pydbisam* (Python, licencia ISC): según su propio autor no es
+confiable, no lee los memos (las direcciones de los clientes están en memos) y exigiría instalar Python en la VM.
 
-- **a2Server corriendo y con clientes conectados** → modo Remoto. Es como ya trabaja a2.
-- **Las PCs abren la carpeta compartida directamente** (lo que indica la configuración recibida) → modo Local.
-  No hace falta encender a2Server solo para el middleware.
+**Qué se hizo:** un lector escrito para este servicio, `src\fuentes\dbisam.ts` (unas 300 líneas, sin librerías).
+El formato se descifró sobre la copia de a2 y está descrito en [04](04-hallazgos-a2.md) §2.1.
 
-## 4. El driver ODBC de DBISAM
+- Lee los tipos que usan las tablas de a2: texto, fecha, hora, fecha y hora, lógico, enteros, reales y moneda,
+  y memos (de texto y binarios). El tipo BCD no se usa en las consultas: si alguna lo pidiera, avisa en vez de
+  leerlo mal.
+- Comprueba la **firma de DBISAM 4** de cada tabla. Si a2Softway cambiara de versión o cifrara las tablas, el
+  lector se niega a leer y lo dice; no entrega datos mal interpretados.
+- Las consultas (qué tablas se cruzan y cómo) están en `src\fuentes\consultasA2.ts`, escritas en TypeScript
+  con la misma lógica que antes tenían en SQL.
+- Probado contra la copia de a2: el número de registros de la cabecera coincide con los leídos en las 7 tablas
+  que usa; salen 18 zonas, 2.598 clientes y las facturas, renglones y cobros del período, con los mismos
+  rechazos que ya documenta [04](04-hallazgos-a2.md) (4 clientes sin RIF y una factura con saldo mayor al total).
 
-- Lo fabrica **Elevate Software** (elevatesoft.com, producto *DBISAM ODBC*). Es un solo driver que sirve para
-  los dos modos; el modo se elige en la conexión. Hay versión de prueba, que exige registrarse en su sitio, y la
-  licencia cuesta desde 269 USD (precios de su página en diciembre de 2026).
-- Tiene que ser de la **versión 4** de DBISAM: es el formato de las tablas de a2. **Pregunte primero a
-  a2Softway**: puede que ya tengan el driver o una licencia para este uso, y pueden confirmar la versión exacta.
-- Es de **32 bits**: se configura con `C:\Windows\SysWOW64\odbcad32.exe` (el administrador de 64 bits no lo ve).
-  Por eso el middleware lo usa a través del PowerShell de 32 bits de Windows (`scripts\odbc-leer.ps1`).
-- Las tablas de a2 **no están cifradas** y usan la firma estándar de DBISAM (`DBISAM_SIG`), así que el driver
-  estándar puede abrirlas.
+**Consistencia mientras a2 trabaja.** El lector no toma candados, así que a2 puede guardar en medio de una
+lectura. Para no entregar una mezcla, lee la cabecera de la tabla (que lleva la fecha de su última
+modificación) y el tamaño del archivo antes y después; si cambiaron, vuelve a leer (hasta 5 veces, con una pausa
+creciente). Si la tabla no se queda quieta, esa entidad se salta y se reintenta en el ciclo siguiente.
+Pendiente de comprobar en la VM con a2 en uso: que a2 actualiza esa fecha cada vez que guarda (la copia es
+estática). Aun si no lo hiciera, la huella de cada registro hace que el ciclo siguiente (10 minutos) corrija
+cualquier diferencia, y la API valida cada registro.
 
-## 5. El origen de datos (DSN) de solo lectura
+## 5. Lo que hay que configurar
 
-1. Instale el driver ODBC de DBISAM en la VM.
-2. Abra `C:\Windows\SysWOW64\odbcad32.exe` → **DSN de sistema** → **Agregar** → *DBISAM 4 ODBC Driver*.
-   Nombre: `a2lectura`.
-3. Según el modo:
-   - **Local:** tipo de conexión *Local*; catálogo = la carpeta de datos (por ejemplo `D:\A2\A2SOFTWAY\EMPRE001\DATA`
-     si la VM es el servidor, o `\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA` si no lo es).
-   - **Remoto:** tipo *Remote*; IP `127.0.0.1`, puerto `12005`; el nombre de la base de datos en a2Server; el
-     usuario; conexión cifrada con la `Encryption Password` de `a2Server.ini` (si no coincide, el servidor rechaza
-     la conexión). El usuario y la base de datos se ven en la utilidad de administración del servidor DBISAM;
-     si no los tiene, pídalos a a2Softway. **No use el usuario administrador de a2Server.**
-4. Marque **solo lectura** (*Read-Only*).
-5. En el `.env` del middleware: `A2_ODBC_CONEXION=DSN=a2lectura`. En modo Remoto, la clave puede ir en el `.env`
-   (que solo leen el servicio y los administradores) en lugar del DSN: `DSN=a2lectura;UID=<usuario>;PWD=<clave>`.
-
-La cadena equivalente sin DSN está en `.env.example`.
+1. En el `.env`: `A2_DB_MOTOR=dbisam` y `A2_DATOS_DIR` = la carpeta de datos (la que tiene
+   `Scuentasxcobrar.dat`), por ejemplo `D:\A2\A2SOFTWAY\EMPRE001\DATA` si la VM es el servidor, o
+   `\\172.16.0.252\A2\A2SOFTWAY\EMPRE001\DATA` si no lo es.
+2. Permiso de **lectura** sobre esa carpeta para la cuenta del servicio
+   ([03](03-instalacion-windows-2008r2.md), paso 5).
+3. `ENTIDADES`: qué se sincroniza. Por defecto `zonas,clientes,facturas,cobros`; planes, contratos y tasas
+   esperan una decisión ([04](04-hallazgos-a2.md) §5).
 
 ## 6. Qué hace el middleware para no afectar a a2
 
-1. **Solo lectura en tres capas:** el driver abre la base con `ReadOnly=True`; el servicio se niega a arrancar si
-   una consulta de `consultas\` no es un único `SELECT` (rechaza `INSERT`, `UPDATE`, `DELETE`, `DROP`,
-   `SELECT … INTO` y demás); y en modo Local la cuenta del servicio solo tiene permiso de **lectura** sobre la
-   carpeta de datos. Según el manual de DBISAM, si no puede escribir el archivo de candados trata la base como de
-   solo lectura.
-2. **Un solo lector**: una consulta a la vez, nunca en paralelo.
-3. **Lecturas acotadas:** zonas y clientes se leen completos (unos miles de filas); facturas y cobros, solo
-   desde hoy − 90 días, filtrando por la fecha (que tiene índice). Una vez al día (3:00 a. m., hora de Caracas)
-   se hace la pasada completa.
-4. **Primero la API:** si la API de E-Winet no responde o rechaza el JWT, el ciclo termina sin leer a2.
-5. **Nada se escribe en las carpetas de a2:** el estado y los registros del middleware van en su propia carpeta;
-   el SQL temporal, en `%TEMP%`. No se ejecuta ningún programa de a2.
+1. **Solo lectura:** el lector abre los archivos solo para leer (las pruebas comprueban que la tabla queda
+   idéntica, byte a byte) y la cuenta del servicio solo tiene permiso de **lectura** sobre la carpeta de datos.
+2. **Sin candados:** no usa `a2Server.lck` ni `dbisam.lck`, así que nunca hace esperar a a2. A cambio, verifica
+   cada lectura (§4).
+3. **Un solo lector:** una tabla a la vez, nunca en paralelo.
+4. **Costo de cada ciclo:** el lector recorre las tablas completas (no usa los índices): unos 470 MB de lectura
+   secuencial por ciclo, que Windows sirve casi siempre desde su caché. En la copia, un ciclo tomó unos 13
+   segundos y 150 MB de memoria (en Docker, sobre un disco de Windows). Solo se **envían** facturas y cobros desde
+   hoy − 90 días; la pasada completa diaria (3:00 a. m., hora de Caracas) los envía todos.
+5. **Primero la API:** si la API de E-Winet no responde o rechaza el JWT, el ciclo termina sin leer a2.
+6. **Nada se escribe en las carpetas de a2:** el estado y los registros del middleware van en su propia carpeta.
+   No se ejecuta ningún programa de a2.
+7. **Mantenimiento de a2:** reparar u optimizar una tabla desde a2 exige abrirla en exclusiva. Si coincide con
+   los pocos segundos en que el servicio la lee, a2 dirá que la tabla está en uso: repita en unos segundos, o
+   detenga el servicio mientras dura el mantenimiento (`nssm stop Ewinet-MiddlewareA2`).
 
 ## 7. Primera carga y operación normal
 
@@ -146,7 +146,7 @@ La cadena equivalente sin DSN está en `.env.example`.
   lo que no cambió.
 - **Si algo falla:** el lote no se da por entregado; se reintenta con espera creciente y el ciclo siguiente
   retoma exactamente lo pendiente.
-- **Primeros días del mes:** la lectura cuesta casi lo mismo (ventana de fechas) y solo viajan los registros
+- **Primeros días del mes:** la lectura cuesta lo mismo que cualquier otro día (§6) y solo viajan los registros
   distintos. El límite real es la importación de la API, que procesa un lote a la vez. El registro del servicio
   deja, por ciclo y entidad, cuántos registros se leyeron, cuántos cambiaron y cuánto tardó (`ms`): mida el
   primer cierre de mes antes de ajustar `LOTE_REGISTROS` o `INTERVALO_MIN`.
@@ -155,9 +155,10 @@ La cadena equivalente sin DSN está en `.env.example`.
 
 | Riesgo | Cómo se cubre |
 |---|---|
-| Una consulta escribe en a2 | Driver `ReadOnly`, guardia de `SELECT` probada, cuenta con permiso de solo lectura (modo Local) |
-| La lectura frena la facturación | Modo Local: no participa en los candados de a2. Modo Remoto: un lector, consultas por fecha con índice, pasada completa de madrugada |
-| Lectura incompleta en modo Local mientras a2 guarda | El ciclo siguiente la corrige; la API vuelve a validar cada registro |
-| a2Softway actualiza a2 y cambia una tabla | `node dist\diagnostico.js` lo muestra; esa entidad no se envía y queda en el registro |
+| El middleware escribe en a2 | El lector solo abre para leer (probado: el archivo queda idéntico); la cuenta del servicio solo tiene permiso de lectura |
+| La lectura frena la facturación | No toma candados: a2 nunca espera al middleware. Lee una tabla a la vez |
+| Lectura incompleta mientras a2 guarda | Compara cabecera y tamaño antes y después y vuelve a leer; el ciclo siguiente corrige lo que quede; la API valida cada registro |
+| a2Softway actualiza a2 y cambia una tabla | El lector verifica la firma de DBISAM 4 y que existan los campos que usa; `node dist\diagnostico.js` lo muestra y `node dist\esquema.js` saca la estructura nueva para compararla con [05](05-esquema-tablas-a2.md) |
+| Reparar u optimizar tablas en a2 con el servicio leyendo | a2 avisa que la tabla está en uso; se repite o se detiene el servicio un momento (§6) |
 | Corte de luz o reinicio de la VM | El estado se guarda en disco de forma atómica; el servicio arranca solo |
-| Robo de credenciales | El JWT y la clave de a2Server solo están en el `.env` (lo leen el servicio y los administradores); el JWT se revoca desde la API; el registro oculta claves y tokens |
+| Robo de credenciales | El JWT solo está en el `.env` (lo leen el servicio y los administradores); se revoca desde la API; el registro oculta claves y tokens |

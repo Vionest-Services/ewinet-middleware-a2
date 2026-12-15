@@ -8,7 +8,6 @@ import { ESPEC, ORDEN_ENTIDADES, type Entidad, type Registro } from './contrato'
 import type { Fuente } from './fuentes/tipos';
 import type { Logger } from './logger';
 import { huella, normalizarRegistro, normalizarRenglon } from './normalizar';
-import { aplicarParametros, exigirSoloLectura } from './sqlSoloLectura';
 import { ahoraCaracas, restarDias } from './util';
 
 const fsp = fs.promises;
@@ -19,7 +18,7 @@ const fsp = fs.promises;
 //      cada registro → compara con lo último entregado → envía SOLO lo que cambió.
 //   3. Confirma en el estado local únicamente lo que la API aceptó.
 //   4. Deja el resumen en estado\resumen.json (para revisar el servicio en la VM).
-// A2 nunca se escribe: solo SELECT (ver sqlSoloLectura.ts).
+// a2 nunca se escribe: sus archivos se abren solo para lectura (ver fuentes/dbisam.ts).
 
 /** Entidades que crecen sin parar: en los ciclos normales se releen solo desde hoy − VENTANA_DIAS. */
 const CON_VENTANA = new Set<Entidad>(['FACTURAS', 'COBROS']);
@@ -67,7 +66,6 @@ export class Sincronizador {
   private ultimo: ResumenCiclo | null = null;
   private proximo: Date | null = null;
   private ultimaCompleta: string | null = null;
-  private readonly sql = new Map<string, string>();
 
   constructor(
     private readonly c: Config,
@@ -76,31 +74,6 @@ export class Sincronizador {
     private readonly estado: AlmacenEstado,
     private readonly log: Logger,
   ) {}
-
-  // ---------------------------------------------------------------- consultas SQL
-  /** Lee y valida consultas/<id>.sql. Una consulta ausente omite esa entidad (se avisa); una insegura detiene el arranque. */
-  private async consulta(id: string): Promise<string | null> {
-    const guardada = this.sql.get(id);
-    if (guardada !== undefined) return guardada;
-    if (this.c.A2_DB_MOTOR === 'json') {
-      this.sql.set(id, '');
-      return '';
-    }
-    const archivo = path.resolve(this.c.CONSULTAS_DIR, `${id}.sql`);
-    if (!fs.existsSync(archivo)) return null;
-    const texto = await fsp.readFile(archivo, 'utf8');
-    exigirSoloLectura(texto, archivo);
-    this.sql.set(id, texto);
-    return texto;
-  }
-
-  /** Valida todas las consultas al arrancar: un SQL que escriba impide iniciar el servicio. */
-  async validarConsultas(): Promise<{ entidad: string; presente: boolean }[]> {
-    const ids = [...ORDEN_ENTIDADES.map((e) => e.toLowerCase()), 'facturas_renglones'];
-    const r: { entidad: string; presente: boolean }[] = [];
-    for (const id of ids) r.push({ entidad: id, presente: (await this.consulta(id)) !== null });
-    return r;
-  }
 
   // ---------------------------------------------------------------- ejecución
   /** Ejecuta un ciclo. Si ya hay uno en marcha, pide otro al terminar y devuelve el actual (sin duplicar lecturas). */
@@ -158,18 +131,14 @@ export class Sincronizador {
   private async entidad(entidad: Entidad, ciclo: string, forzarTodo: boolean, log: Logger): Promise<ResumenEntidad | null> {
     const inicio = Date.now();
     const id = entidad.toLowerCase();
-    const sql = await this.consulta(id);
-    if (sql === null) {
-      log.warn({ entidad }, 'No hay consultas/<entidad>.sql: se omite esta entidad');
-      return null;
-    }
+    if (!(this.c.ENTIDADES as readonly string[]).includes(id)) return null; // no está en ENTIDADES
     const completo = forzarTodo || !this.estado.existe(entidad);
     const hoy = ahoraCaracas().fecha;
     const desde = !completo && CON_VENTANA.has(entidad) ? restarDias(hoy, this.c.VENTANA_DIAS) : this.c.DESDE_COMPLETO;
     const leerTodo = completo || !CON_VENTANA.has(entidad);
 
     // 1) Leer y normalizar
-    const filas = await this.fuente.leer({ id, sql: aplicarParametros(sql, desde) });
+    const filas = await this.fuente.leer({ id, desde });
     const renglones = entidad === 'FACTURAS' ? await this.renglones(desde) : null;
     const r: ResumenEntidad = { entidad, modo: completo ? 'completo' : 'incremental', leidos: filas.length, invalidos: 0, cambios: 0, enviados: 0, creados: 0, actualizados: 0, sinCambios: 0, rechazados: 0, ausentesEnA2: 0, ms: 0 };
     const vigentes = new Map<string, Registro>();
@@ -248,10 +217,8 @@ export class Sincronizador {
   }
 
   /** Agrupa los renglones por factura. Una factura sin renglones sigue siendo válida. */
-  private async renglones(desde: string): Promise<Map<string, { lista: Registro[]; error?: string }> | null> {
-    const sql = await this.consulta('facturas_renglones');
-    if (sql === null) return null;
-    const filas = await this.fuente.leer({ id: 'facturas_renglones', sql: aplicarParametros(sql, desde) });
+  private async renglones(desde: string): Promise<Map<string, { lista: Registro[]; error?: string }>> {
+    const filas = await this.fuente.leer({ id: 'facturas_renglones', desde });
     const mapa = new Map<string, { lista: Registro[]; error?: string }>();
     for (const fila of filas) {
       const n = normalizarRenglon(fila);

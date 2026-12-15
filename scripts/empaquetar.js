@@ -37,9 +37,6 @@ if (!fs.existsSync(path.join(raiz, 'dist', 'index.js'))) {
 vaciar(destino);
 const piezas = [
   ['dist', 'dist'],
-  ['consultas', 'consultas'],
-  ['scripts/odbc-leer.ps1', 'scripts/odbc-leer.ps1'],
-  ['scripts/extraer-esquema.ps1', 'scripts/extraer-esquema.ps1'],
   ['deploy/instalar-servicio.ps1', 'deploy/instalar-servicio.ps1'],
   ['deploy/revisar-vm.ps1', 'deploy/revisar-vm.ps1'],
   ['.env.example', '.env.example'],

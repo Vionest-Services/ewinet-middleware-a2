@@ -7,15 +7,13 @@ import { ahoraCaracas, base64Url, desdeBase64Url, diaCaracas, restarDias } from 
 
 describe('archivo .env', () => {
   it('lee claves, ignora comentarios y respeta las comillas', () => {
-    const env = interpretarEnv(
-      '\uFEFF# comentario\r\nA=1\r\nB = dos  # nota\nC="con # dentro"\nD=\'simple\'\nexport E=5\nF=\n  G=Driver={DBISAM 4 ODBC Driver};ConnectionType=Local;CatalogName=D:\\a2\\Data\nmala linea\n',
-    );
-    assert.deepStrictEqual(env, { A: '1', B: 'dos', C: 'con # dentro', D: 'simple', E: '5', F: '', G: 'Driver={DBISAM 4 ODBC Driver};ConnectionType=Local;CatalogName=D:\\a2\\Data' });
+    const env = interpretarEnv('\uFEFF# comentario\r\nA=1\r\nB = dos  # nota\nC="con # dentro"\nD=\'simple\'\nexport E=5\nF=\n  G=\\\\servidor\\A2\\EMPRE001\\DATA\nmala linea\n');
+    assert.deepStrictEqual(env, { A: '1', B: 'dos', C: 'con # dentro', D: 'simple', E: '5', F: '', G: '\\\\servidor\\A2\\EMPRE001\\DATA' });
   });
 });
 
 describe('configuración', () => {
-  const minimo = { NODE_ENV: 'production', A2_DB_MOTOR: 'odbc', A2_ODBC_CONEXION: 'DSN=a2lectura', EWINET_JWT: 'x'.repeat(60) };
+  const minimo = { NODE_ENV: 'production', A2_DB_MOTOR: 'dbisam', A2_DATOS_DIR: 'D:\\A2\\EMPRE001\\DATA', EWINET_JWT: 'x'.repeat(60) };
 
   it('con lo mínimo arranca con los valores por defecto', () => {
     const c = leerConfig(minimo as NodeJS.ProcessEnv);
@@ -24,18 +22,24 @@ describe('configuración', () => {
     assert.strictEqual(c.LOTE_REGISTROS, 1000);
     assert.strictEqual(c.SINCRONIZAR_AL_INICIAR, true);
     assert.strictEqual(c.REENVIO_COMPLETO_HORA, 3);
+    assert.deepStrictEqual(c.ENTIDADES, ['zonas', 'clientes', 'facturas', 'cobros']);
+  });
+
+  it('ENTIDADES: en el orden del contrato y sin nombres desconocidos', () => {
+    assert.deepStrictEqual(leerConfig({ ...minimo, ENTIDADES: 'Cobros, zonas,tasas' } as NodeJS.ProcessEnv).ENTIDADES, ['zonas', 'cobros', 'tasas']);
+    assert.throws(() => leerConfig({ ...minimo, ENTIDADES: 'zonas,pagos' } as NodeJS.ProcessEnv), /ENTIDADES: pagos no es una de/);
   });
 
   it('junta todos los errores en un solo mensaje', () => {
     assert.throws(
-      () => leerConfig({ NODE_ENV: 'production', A2_DB_MOTOR: 'odbc', EWINET_API_URL: 'http://api', INTERVALO_MIN: '0', SINCRONIZAR_AL_INICIAR: 'quizas' } as NodeJS.ProcessEnv),
+      () => leerConfig({ NODE_ENV: 'production', A2_DB_MOTOR: 'dbisam', EWINET_API_URL: 'http://api', INTERVALO_MIN: '0', SINCRONIZAR_AL_INICIAR: 'quizas' } as NodeJS.ProcessEnv),
       (e: Error) =>
-        ['EWINET_API_URL: en producción', 'EWINET_JWT: falta', 'A2_ODBC_CONEXION: A2_DB_MOTOR=odbc', 'INTERVALO_MIN: debe ser un entero', 'SINCRONIZAR_AL_INICIAR: debe ser'].every((t) => e.message.includes(t)),
+        ['EWINET_API_URL: en producción', 'EWINET_JWT: falta', 'A2_DATOS_DIR: A2_DB_MOTOR=dbisam', 'INTERVALO_MIN: debe ser un entero', 'SINCRONIZAR_AL_INICIAR: debe ser'].every((t) => e.message.includes(t)),
     );
   });
 
-  it('rechaza un motor que ya no existe', () => {
-    assert.throws(() => leerConfig({ ...minimo, A2_DB_MOTOR: 'firebird' } as NodeJS.ProcessEnv), /A2_DB_MOTOR: "firebird" no es uno de odbc \| json/);
+  it('rechaza un motor que no existe', () => {
+    assert.throws(() => leerConfig({ ...minimo, A2_DB_MOTOR: 'odbc' } as NodeJS.ProcessEnv), /A2_DB_MOTOR: "odbc" no es uno de dbisam \| json/);
   });
 });
 
@@ -74,7 +78,7 @@ describe('registro de eventos', () => {
     const lineas: string[] = [];
     const log = crearLogger('info', { servicio: 'prueba' }, (l) => lineas.push(l)).child({ ciclo: 'c1' });
     log.debug('no se ve');
-    log.info({ EWINET_JWT: 'secreto', A2_ODBC_CONEXION: 'DSN=x;PWD=y', entidad: 'ZONAS' }, 'hola');
+    log.info({ EWINET_JWT: 'secreto', cadenaConexion: 'DSN=x;PWD=y', entidad: 'ZONAS' }, 'hola');
     log.error({ err: new Error('fallo') }, 'mal');
     assert.strictEqual(lineas.length, 2);
     const uno = JSON.parse(lineas[0] ?? '') as Record<string, unknown>;
@@ -83,7 +87,7 @@ describe('registro de eventos', () => {
     assert.strictEqual(uno.ciclo, 'c1');
     assert.strictEqual(uno.msg, 'hola');
     assert.strictEqual(uno.EWINET_JWT, '[oculto]');
-    assert.strictEqual(uno.A2_ODBC_CONEXION, '[oculto]');
+    assert.strictEqual(uno.cadenaConexion, '[oculto]');
     assert.strictEqual(uno.entidad, 'ZONAS');
     assert.strictEqual((JSON.parse(lineas[1] ?? '') as { err: { mensaje: string } }).err.mensaje, 'fallo');
     assert.ok(!lineas.join('').includes('secreto'));
