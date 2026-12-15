@@ -4,6 +4,9 @@ El middleware corre como servicio de Windows con **Node.js 12.22.12**, la últim
 Windows Server 2008 R2 (de la 14 en adelante, Node se niega a arrancar en este sistema). Solo hace conexiones de
 **salida** hacia la API por HTTPS: no necesita nginx, certificados ni puertos abiertos en la VM.
 
+Para instalarlo, siga la [guía paso a paso](00-guia-paso-a-paso-vm.md): tiene estos mismos pasos explicados uno por
+uno y las pruebas de lectura de datos. Este documento queda como referencia.
+
 Todo se hace en la VM con una cuenta de **administrador**. Los comandos son de `cmd` o de PowerShell 2.0, que es
 lo que trae Windows Server 2008 R2.
 

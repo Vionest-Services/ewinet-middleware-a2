@@ -8,6 +8,7 @@ ejecución: en la VM solo hacen falta `node.exe` y el paquete compilado.
 
 | Documento | Contenido |
 |---|---|
+| [00 · Guía paso a paso en la VM](documentacion/00-guia-paso-a-paso-vm.md) | **Empiece aquí.** Qué instalar, a qué ruta apunta cada cosa y cómo probar que lee los datos de a2, de principio a fin |
 | [01 · Cómo se leen los datos de a2](documentacion/01-metodo-de-extraccion.md) | Dónde están los datos, el lector propio de DBISAM y las medidas de solo lectura |
 | [02 · Middleware](documentacion/02-documentacion-middleware.md) | Qué lee, cómo lo transforma y lo envía, configuración, comandos y operación |
 | [03 · Instalación en Windows Server 2008 R2](documentacion/03-instalacion-windows-2008r2.md) | Paso a paso en la VM, mantenimiento y solución de problemas |
